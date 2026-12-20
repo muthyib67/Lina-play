@@ -717,7 +717,7 @@ function qz(sd,L){const R=rng(sd),o=L.map(x=>[R(),x]).sort((a,b)=>a[0]-b[0]).map
 st('<div id="m" class="msg"></div><div class="qq" id="qq"></div><div class="mrow p0" id="r0"></div><div class="mrow p1" id="r1"></div><button class="btn" id="rs">جولة جديدة</button>');
 const info2=()=>say(nm(0)+' '+sc2[0]+' - '+sc2[1]+' '+nm(1)),dis=i=>$('#r'+i).querySelectorAll('button').forEach(b=>b.disabled=true);
 const reveal=(i,c)=>{[0,1].forEach(p=>$('#r'+p).querySelectorAll('button').forEach(b=>{if(b.textContent===cv){b.style.background='#22c55e';b.style.borderColor='#16a34a';b.style.color='#06260f';b.title='الإجابة الصحيحة'}else if(p===i&&b.textContent===c){b.style.background='#ef4444';b.style.borderColor='#dc2626';b.style.color='#fff';b.title='إجابة خاطئة'}}))};
-const pt=i=>{dn=1;sc2[i]++;info2();dis(0);dis(1);if(sc2[i]>=5){win(i);say('🏆 فاز '+nm(i)+'! ('+sc2[0]+' - '+sc2[1]+')','p'+i)}else tm.push(setTimeout(nq,1800))};
+const pt=i=>{dn=1;reveal(-1,cv);sc2[i]++;info2();dis(0);dis(1);if(sc2[i]>=5){win(i);say('🏆 فاز '+nm(i)+'! ('+sc2[0]+' - '+sc2[1]+')','p'+i)}else tm.push(setTimeout(nq,1800))};
 const lkd=i=>{lk[i]=1;dis(i);if(lk[0]&&lk[1]){dn=1;tm.push(setTimeout(nq,1800))}};
 const ans=(i,c)=>{if(dn||lk[i])return;reveal(i,c);if(c===cv){snd({pt:i});pt(i)}else{snd({lk:i});lkd(i);say('الإجابة الصحيحة باللون الأخضر','p'+(1-i))}};
 const nq=()=>{lk=[0,0];dn=0;const x=o[++qi%o.length],ch=x.slice(1);cv=x[1];for(let i=3;i>0;i--){const j=Math.floor(R()*(i+1));[ch[i],ch[j]]=[ch[j],ch[i]]}
