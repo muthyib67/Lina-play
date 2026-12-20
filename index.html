@@ -649,17 +649,64 @@ if(q.o)q.o.forEach(x=>mkE(e,'btn',x,'button').onclick=()=>{if(ON)snd({p:a,x});pu
 else{const f=document.createElement('form');f.className='row';f.innerHTML='<input maxlength="30" aria-label="إجابتك"><button class="btn">أرسل</button>';
 f.onsubmit=ev=>{ev.preventDefault();const x=f.firstChild.value.trim();if(!x)return;if(ON)snd({p:a,x});put(a,x)};e.appendChild(f)}};
 NET=m=>{if(!ON)return;if(m.nx!=null)nx(m.nx|0);else if(m.x!=null&&(m.p|0)==1-ON.me)put(1-ON.me,String(m.x).slice(0,30))};$('#rs').onclick=rq;draw()}
-function guessStory(sd){const R=rng(sd),bank=[
-['سمكة القرش ما عندها عظام، هيكلها غضروفي.','صدق'],['الخفاش أعمى تمامًا.','كذب'],['العسل ممكن يبقى صالحًا لسنوات طويلة جدًا إذا حُفظ بشكل مناسب.','صدق'],['النعامة تدفن رأسها في الرمل إذا خافت.','كذب'],['الأخطبوط عنده ثلاثة قلوب.','صدق'],['الصوت ينتقل في الفضاء الخارجي مثل الهواء.','كذب'],['قلب الروبيان موجود في رأسه تقريبًا.','صدق'],['البرق لا يضرب المكان نفسه مرتين أبدًا.','كذب'],['الفيل لا يستطيع القفز.','صدق'],['الذهب يمكن تمديده إلى أسلاك رفيعة جدًا.','صدق'],['البطريق يعيش طبيعيًا في القطب الشمالي.','كذب'],['اليوم على كوكب الزهرة أطول من سنته.','صدق'],['كل الثدييات تلد صغارها ولا تبيض.','كذب'],['الماء الساخن قد يتجمد أسرع من الماء البارد في ظروف معينة.','صدق'],['الإنسان يستخدم ١٠٪ فقط من دماغه.','كذب'],['القمر يبتعد عن الأرض تدريجيًا.','صدق'],['الزرافة عندها نفس عدد فقرات الرقبة تقريبًا مثل الإنسان.','صدق'],['الخفاش هو الثديي الوحيد القادر على الطيران الحقيقي.','صدق'],['البرق أكثر حرارة من سطح الشمس في بعض الأحيان.','صدق'],['الجمل يخزن الماء داخل سنامه.','كذب'],['الطماطم تصنف نباتيًا من الفواكه.','صدق'],['سور الصين العظيم يمكن رؤيته بالعين المجردة من القمر.','كذب'],['النحل يتواصل مع بعضه بحركات تشبه الرقص.','صدق'],['القطط لا تستطيع تذوق الطعم الحلو مثل البشر.','صدق'],['الإنسان لديه خمسة حواس فقط ولا غيرها.','كذب'],['كوكب المشتري أكبر من جميع كواكب المجموعة الشمسية الأخرى.','صدق']
-].map(x=>[R(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);let ix=0,t=0,score=[0,0],locked=0,pass=0;
+function guessStory(sd){
+const R=rng(sd),randomStories=[
+['النعامة تدفن رأسها في الرمل إذا خافت.','كذب'],
+['الأخطبوط عنده ثلاثة قلوب.','صدق'],
+['العسل الطبيعي قد يبقى صالحًا لسنوات طويلة إذا حُفظ جيدًا.','صدق'],
+['الخفاش أعمى تمامًا.','كذب'],
+['اليوم على كوكب الزهرة أطول من سنته.','صدق'],
+['البرق لا يضرب المكان نفسه مرتين أبدًا.','كذب'],
+['قلب الروبيان يقع في منطقة الرأس.','صدق'],
+['الجمل يخزن الماء داخل سنامه.','كذب'],
+['الطماطم فاكهة من الناحية النباتية.','صدق'],
+['كل الثدييات تلد ولا يوجد بينها حيوانات تبيض.','كذب'],
+['النحل يتواصل بحركات تشبه الرقص.','صدق'],
+['سور الصين العظيم يُرى بوضوح من القمر بالعين المجردة.','كذب'],
+['الزرافة لديها سبع فقرات في رقبتها مثل الإنسان.','صدق'],
+['الإنسان يستخدم عشرة بالمئة فقط من دماغه.','كذب'],
+['القمر يبتعد عن الأرض تدريجيًا كل سنة.','صدق'],
+['البطريق يعيش طبيعيًا في القطب الشمالي.','كذب'],
+['الذهب يمكن سحبه إلى أسلاك رفيعة جدًا.','صدق'],
+['الفيل لا يستطيع القفز.','صدق'],
+['كل حبات الثلج لها الشكل نفسه تمامًا.','كذب'],
+['الحوت الأزرق أكبر حيوان معروف على الأرض.','صدق']
+];
+let turn=0,stage='write',story='',truth='',score=[0,0],pass=0;
 st('<div id="m" class="msg"></div><div class="qb" id="qb"></div><button class="btn" id="rs">جولة جديدة</button>');
-const e=$('#qb'),draw=()=>{e.innerHTML='';const item=bank[ix%bank.length];mkE(e,'qq',item[0]);if(locked){mkE(e,'qc', 'الإجابة: '+item[1]);mkE(e,'hint','النقاط: '+nm(0)+' '+score[0]+' - '+score[1]+' '+nm(1));const b=mkE(e,'btn','السالفة التالية','button');b.onclick=()=>{if(ON)snd({nx:1});advance()};say('انتهت الجولة — دور '+who(t),'p'+t);return}
-if(!ON&&pass){say('مرر الجهاز إلى '+nm(t),'p'+t);mkE(e,'btn','أنا جاهز','button').onclick=()=>{pass=0;draw()};return}
-say('دور '+who(t)+': خمن السالفة كذب أو صدق','p'+t);[['صدق','صدق'],['كذب','كذب']].forEach(([label,val])=>{const b=mkE(e,'btn',label,'button');b.onclick=()=>{if(!can(t)||locked)return;choose(val,true)}})};
-const choose=(val,send)=>{if(locked)return;const item=bank[ix%bank.length];locked=1;if(val===item[1])score[t]++;if(send&&ON)snd({pick:t,val});draw()};
-const advance=()=>{ix++;t=1-t;locked=0;pass=0;draw()};
-NET=m=>{if(!ON)return;if(m.pick!=null&&m.val!=null&&(m.pick|0)===t)choose(String(m.val),false);else if(m.nx)advance()};
-$('#rs').onclick=rq;draw()}
+const e=$('#qb');
+const randomFill=()=>{const x=randomStories[Math.floor(R()*randomStories.length)];return x};
+const draw=()=>{
+e.innerHTML='';
+if(stage==='write'){
+if(!ON&&pass){say('مرر الجهاز إلى '+nm(turn)+' لكتابة السالفة','p'+turn);mkE(e,'btn','أنا جاهز','button').onclick=()=>{pass=0;draw()};return}
+if(ON&&ON.me!==turn){say('بانتظار '+nm(turn)+' يكتب السالفة ويحدد حقيقتها...','p'+turn);return}
+say('دور '+who(turn)+': اكتب سالفة وحدد حقيقتها','p'+turn);
+const ta=document.createElement('textarea');ta.rows=4;ta.maxLength=500;ta.placeholder='اكتب السالفة هنا...';ta.value=story;e.appendChild(ta);
+const choices=mkE(e,'row','');
+[['صدق','صدق'],['كذب','كذب']].forEach(([label,v])=>{const bt=mkE(choices,'btn back',label,'button');bt.onclick=()=>{truth=v;choices.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));bt.classList.add('sel')};if(truth===v)bt.classList.add('sel')});
+const actions=mkE(e,'row','');
+mkE(actions,'btn back','تعبئة سالفة عشوائية','button').onclick=()=>{const x=randomFill();ta.value=x[0];truth=x[1];choices.querySelectorAll('button').forEach(x=>{x.classList.toggle('sel',x.textContent===truth)})};
+mkE(actions,'btn','إرسال السالفة','button').onclick=()=>{const v=ta.value.trim();if(!v){say('اكتب السالفة أولًا','p'+turn);return}if(!truth){say('حدد هل السالفة كذب أو صدق','p'+turn);return}story=v;stage='guess';pass=!ON; if(ON)snd({story,truth,author:turn});draw()};
+return;
+}
+if(stage==='guess'){
+if(!ON&&pass){say('مرر الجهاز إلى '+nm(1-turn)+' عشان يخمّن','p'+(1-turn));mkE(e,'btn','أنا جاهز','button').onclick=()=>{pass=0;draw()};return}
+mkE(e,'qq',story);
+say('دور '+who(1-turn)+': هل السالفة كذب أو صدق؟','p'+(1-turn));
+[['صدق','صدق'],['كذب','كذب']].forEach(([label,v])=>{const bt=mkE(e,'btn',label,'button');bt.disabled=!!ON&&ON.me!==1-turn;bt.onclick=()=>{if(ON&&ON.me!==1-turn)return;stage='result';const correct=v===truth;if(correct)score[1-turn]++;if(ON)snd({pick:v});draw()}});
+return;
+}
+mkE(e,'qq',story);
+const correct=mkE(e,'qc','الحقيقة: '+truth);correct.style.background='#dcfce7';correct.style.color='#166534';
+const result=mkE(e,'hint', 'تخمين '+nm(1-turn)+': '+(truth===picked?'صح!':'خطأ'));
+mkE(e,'hint','النقاط: '+nm(0)+' '+score[0]+' - '+score[1]+' '+nm(1));
+const next=mkE(e,'btn','سالفة جديدة','button');next.onclick=()=>{turn=1-turn;stage='write';story='';truth='';picked='';pass=!ON; if(ON)snd({next:1});draw()};
+};
+let picked='';
+NET=m=>{if(!ON)return;if(m.story!=null&&m.truth!=null&&(m.author|0)===1-ON.me){story=String(m.story).slice(0,500);truth=m.truth==='صدق'?'صدق':'كذب';stage='guess';draw()}else if(m.pick!=null&&ON.me===turn){picked=String(m.pick);stage='result';if(picked===truth)score[1-turn]++;draw()}else if(m.next){turn=1-turn;stage='write';story='';truth='';picked='';draw()}};
+$('#rs').onclick=rq;draw()
+}
 const TR=[
 ['أكبر كوكب في المجموعة الشمسية؟','المشتري','زحل','المريخ','الأرض'],
 ['كم عدد قارات العالم؟','٧','٥','٦','٨'],
