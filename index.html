@@ -1069,7 +1069,7 @@ function bombDefusalGame(seed){
  function strike(reason){
   if(state.status!=='running')return;
   state.strikes++;
-  if(state.strikes>=3){state.status='failed';state.failure=reason||'انتهت المحاولات';}
+  if(state.strikes>=3){state.status='failed';state.failure=reason||'انتهت المحاولات';state.notice='انفجرت القنبلة! '+(reason||'انتهت المحاولات')+'. حاولوا مرة أخرى.';}
   else state.notice='خطأ! '+(reason||'راجع التعليمات')+' — بقي '+(3-state.strikes)+' محاولات.';
   if(linaSoundOn&&typeof linaTone==='function'){linaTone(180,.22,.07,0);linaTone(130,.25,.05,.18)}
   commit();
@@ -1137,8 +1137,13 @@ function bombDefusalGame(seed){
    const guide=main.querySelector('#bomb-guide');
    const w=mkE(guide,'bomb-guide-card','');mkE(w,'','✂️ 01 · دليل الأسلاك','b');mkE(w,'','الرقم التسلسلي هو '+state.serial+'. اجمع أرقامه: إذا كان المجموع زوجياً اقطع أول سلك أحمر من اليسار، وإذا كان فردياً اقطع آخر سلك أزرق من اليسار.','p');
    const k=mkE(guide,'bomb-guide-card','');mkE(k,'','🔣 02 · ترتيب الرموز','b');mkE(k,'','أمْلِ على الفني الرموز التالية بالترتيب:','p');const ks=mkE(k,'bomb-seq','');state.keySequence.forEach(x=>mkE(ks,'',''+x,'span'));
-   const m=mkE(guide,'bomb-guide-card','');mkE(m,'','🧠 03 · تسلسل الذاكرة','b');mkE(m,'','أمْلِ على الفني الألوان التالية بالترتيب:','p');const ms=mkE(m,'bomb-seq bomb-color-seq','');state.memorySequence.forEach(x=>mkE(ms,x,'','span'));
+   const m=mkE(guide,'bomb-guide-card','');mkE(m,'','🧠 03 · تسلسل الذاكرة','b');mkE(m,'','أمْلِ على الفني الألوان التالية بالترتيب:','p');const ms=mkE(m,'bomb-seq bomb-color-seq','');state.memorySequence.forEach(x=>mkE(ms,'bomb-color '+x,'','span'));
    const reminder=mkE(guide,'bomb-guide-card','');mkE(reminder,'','📟 حالة المهمة','b');mkE(reminder,'','الوحدات المكتملة: '+done+'/3. الأخطاء: '+state.strikes+'/3. الوقت المتبقي: '+fmt(left)+'.','p');
+  }
+  if(isDefuser()){
+   manual.innerHTML='<h3>مركز المهمة</h3><p class="bomb-muted">تابع تقدم الوحدات، وخذ التعليمات من زميلك قبل تنفيذ أي خطوة.</p><div class="bomb-guide"><div class="bomb-guide-card"><b>🎯 الهدف</b><p>عطّل الوحدات الثلاث قبل انتهاء 03:00 دقائق.</p></div><div class="bomb-guide-card"><b>📊 التقدم</b><p>الوحدات المكتملة: <strong>'+done+'/3</strong><br>الأخطاء المتبقية: <strong>'+(3-state.strikes)+'/3</strong></p></div><div class="bomb-guide-card"><b>🤝 التواصل</b><p>افتح الشات من زر المحادثة، واطلب من خبير التعليمات قراءة كل خطوة بوضوح. لا تضغط قبل التأكد.</p></div><div class="bomb-guide-card"><b>⚠️ تنبيه</b><p>ثلاثة أخطاء تعني فشل المهمة. كل وحدة تُنجز تبقى مكتملة حتى نهاية الجولة.</p></div></div>';
+  }else{
+   manual.innerHTML='<h3>دورك كخبير تعليمات</h3><p class="bomb-muted">أنت عين الفني وعقله. اقرأ الدليل له ولا تكشف الحلول دفعة واحدة إلا إذا طلبها.</p><div class="bomb-guide"><div class="bomb-guide-card"><b>🎙️ طريقة اللعب</b><p>ابدأ بدليل الأسلاك، ثم أمْلِ تسلسل الرموز، وبعدها تسلسل الألوان. انتظر تأكيد الفني بعد كل وحدة.</p></div><div class="bomb-guide-card"><b>⏱️ الوقت</b><p>لديكم ثلاث دقائق فقط. راقب المؤقت ووجّه زميلك بهدوء.</p></div><div class="bomb-guide-card"><b>❤️ المحاولات</b><p>المسموح ثلاثة أخطاء فقط. إذا شككت في خطوة، أعد قراءة التعليمات قبل أن يضغط الفني.</p></div><div class="bomb-guide-card"><b>📊 التقدم</b><p>الوحدات المكتملة: <strong>'+done+'/3</strong><br>الأخطاء: <strong>'+state.strikes+'/3</strong></p></div></div>';
   }
   if(state.status==='ready'){
    if(isDefuser()){const b=mkE(actions,'btn','تشغيل المؤقت وبدء المهمة','button');b.onclick=start}
@@ -1146,7 +1151,7 @@ function bombDefusalGame(seed){
   }else if(state.status==='won'||state.status==='failed'){
    const b=mkE(actions,'btn','إعادة المهمة من البداية','button');b.onclick=restart;
    if(state.status==='won'&&!finishedSound){finishedSound=true;if(linaSoundOn){linaTone(660,.12,.05,0);linaTone(880,.16,.05,.14);linaTone(1100,.2,.05,.3)}}
-  }else if(!isDefuser())mkE(actions,'div','bomb-notice','المهمة جارية — استمر بتوجيه زميلك.');
+  }else if(!isDefuser())mkE(actions,'bomb-notice','المهمة جارية — استمر بتوجيه زميلك.');
  }
  function tickTime(){
   if(!e.querySelector('#bomb-clock'))return;
