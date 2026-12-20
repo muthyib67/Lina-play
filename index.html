@@ -833,29 +833,29 @@ const PARTY_BANK={
 };
 function partyGame(kind,seed){
  const R=rng(seed),pick=a=>a[Math.floor(R()*a.length)],e=$('#stage');
- let round=0,answers=[null,null],votes=[null,null],secret=pick(PARTY_BANK.detective),question='',result='',drawData='',drawer=0,guess='',timer=null,locked=false;
+ let round=0,answers=[null,null],votes=[null,null],secret=pick(PARTY_BANK.detective),question='',result='',drawData='',drawer=0,guess='',timer=null,locked=false,localTurn=0,scoredRound=-1,detectivePhase=0;
  const send=()=>{if(ON)snd({party:{kind,round,answers,votes,secret,question,result,drawData,drawer,guess}})};
  const receive=m=>{if(!m.party||m.party.kind!==kind)return;const p=m.party;round=p.round|0;answers=p.answers||[null,null];votes=p.votes||[null,null];secret=p.secret||secret;question=p.question||'';result=p.result||'';drawData=p.drawData||'';drawer=p.drawer|0;guess=p.guess||'';render()};
- const reset=()=>{round++;answers=[null,null];votes=[null,null];question='';result='';drawData='';guess='';locked=false;if(kind==='detective')secret=pick(PARTY_BANK.detective);send();render()};
+ const reset=()=>{if(timer){clearTimeout(timer);timer=null}round++;answers=[null,null];votes=[null,null];question='';result='';drawData='';guess='';locked=false;localTurn=0;detectivePhase=0;if(kind==='detective')secret=pick(PARTY_BANK.detective);send();render()};
  const heading=(t,sub)=>{e.innerHTML='<div class="qb"><div class="qq" id="pg-title"></div><div class="hint" id="pg-sub"></div><div id="pg-body"></div></div>';e.querySelector('#pg-title').textContent=t;e.querySelector('#pg-sub').textContent=sub||'';return e.querySelector('#pg-body')};
  const btn=(root,label,fn,cls='btn')=>{const b=mkE(root,cls,label,'button');b.onclick=fn;return b};
  const field=(root,placeholder)=>{const i=mkE(root,'','input');i.placeholder=placeholder;i.maxLength=120;return i};
  const status=(t)=>say(t,'');
- const me=()=>ON?ON.me:0,canAct=i=>!ON||ON.me===i;
+ const me=()=>ON?ON.me:localTurn,canAct=i=>!ON||ON.me===i,scoreOnce=fn=>{if(scoredRound===round)return;scoredRound=round;fn()};
  const showRestart=root=>btn(root,'جولة جديدة',reset);
  function render(){
   if(kind==='detective'){
    const body=heading('🕵️ المحقق','اسأل أسئلة إجابتها نعم أو لا حتى تكتشف الكلمة السرية.');
    const asker=1,answerer=0;
-   if(!ON){body.textContent='وضع الجهاز الواحد: اللاعب الأول يرى الكلمة سرًا، ثم يمرر الجهاز للاعب الثاني ليبدأ التحقيق.';btn(body,'ابدأ التحقيق',()=>{question='';renderSecret()});return}
+   if(!ON){if(detectivePhase===0){body.textContent='وضع الجهاز الواحد: اللاعب الأول سيشاهد الكلمة السرية، ثم يمرر الجهاز للاعب الثاني ليخمن.';btn(body,'عرض الكلمة للاعب الأول',()=>{detectivePhase=1;render()});return}if(detectivePhase===1){body.textContent='احفظ الكلمة ولا تدع اللاعب الثاني يراها.';mkE(body,'qq',secret[1]);btn(body,'تم — مرر الجهاز للاعب الثاني',()=>{detectivePhase=2;render()});return}const inp=field(body,'اكتب تخمين اللاعب الثاني...');btn(body,'تحقق من التخمين',()=>{if(inp.value.trim()===secret[1]){win(1);status('إجابة صحيحة!')}else status('ليست صحيحة. الكلمة كانت: '+secret[1]);showRestart(body)});return}
    if(ON.me===answerer){body.textContent='كلمتك السرية: '+secret[1]+' — أجب عن أسئلة المحقق من الشات أو أعطه تلميحًا بنعم أو لا.';btn(body,'أرسل تلميح: نعم',()=>{question='نعم';send()});btn(body,'أرسل تلميح: لا',()=>{question='لا';send()});}
    else{body.textContent='أنت المحقق. اكتب سؤالك في الشات، ثم اختر تخمينك من هنا.';const i=field(body,'اكتب تخمينك...');btn(body,'تحقق من التخمين',()=>{if(i.value.trim().toLowerCase()===secret[1].toLowerCase()){win(asker);result='صحيح! الكلمة هي '+secret[1];}else result='ليس صحيحًا، حاول مرة أخرى.';status(result);send()});if(question)mkE(body,'qq','آخر إجابة: '+question)}
    if(result)mkE(body,'qq',result);showRestart(body);return;
   }
   if(kind==='liar'){
    const item=PARTY_BANK.liar[round%PARTY_BANK.liar.length],body=heading('🎭 مين الكذاب؟',item.q);
-   item.a.forEach((a,j)=>btn(body,a,()=>{if(!canAct(ON?ON.me:0))return;answers[me()]=j;send();render()},'btn back'));
-   if(answers[0]!=null&&answers[1]!=null){const correct=answers.map(x=>x===item.bad);correct.forEach((ok,i)=>{if(ok)win(i)});mkE(body,'qq','المعلومة الكاذبة: '+item.a[item.bad]+'. '+item.why);mkE(body,'qq','النتيجة: '+(correct[0]?'اللاعب ١ أصاب':'اللاعب ١ أخطأ')+' — '+(correct[1]?'اللاعب ٢ أصاب':'اللاعب ٢ أخطأ'));showRestart(body)}else mkE(body,'hint','اختاروا إجابة، وتظهر النتيجة بعد اختيار الاثنين.');return;
+   item.a.forEach((a,j)=>btn(body,a,()=>{const p=me();if(answers[p]!=null)return;answers[p]=j;if(!ON)localTurn=1-localTurn;send();render()},'btn back'));
+   if(answers[0]!=null&&answers[1]!=null){const correct=answers.map(x=>x===item.bad);scoreOnce(()=>correct.forEach((ok,i)=>{if(ok)win(i)}));mkE(body,'qq','المعلومة الكاذبة: '+item.a[item.bad]+'. '+item.why);mkE(body,'qq','النتيجة: '+(correct[0]?'اللاعب ١ أصاب':'اللاعب ١ أخطأ')+' — '+(correct[1]?'اللاعب ٢ أصاب':'اللاعب ٢ أخطأ'));showRestart(body)}else mkE(body,'hint','اختاروا إجابة، وتظهر النتيجة بعد اختيار الاثنين.');return;
   }
   if(kind==='emoji'){
    const item=PARTY_BANK.emoji[round%PARTY_BANK.emoji.length],body=heading('🤩 فك الشفرة بالإيموجي','حوّل الرموز إلى اسم فيلم أو شخصية.');
@@ -865,12 +865,12 @@ function partyGame(kind,seed){
   if(kind==='who'){
    const q=PARTY_BANK.who[round%PARTY_BANK.who.length],body=heading('👀 مين فينا؟',q+' اختر الشخص الذي تنطبق عليه العبارة.');
    [0,1].forEach(i=>btn(body,nm(i),()=>{votes[me()]=i;send();render()},'btn '+(votes[me()]!=null?'back':'')));
-   if(votes.every(x=>x!=null)){mkE(body,'qq','تصويت اللاعب ١: '+nm(votes[0])+' — تصويت اللاعب ٢: '+nm(votes[1]));if(votes[0]===votes[1]){win(0);win(1);status('اتفاق! نقطة لكل لاعب.')}else status('اختلاف في التصويت!');showRestart(body)}else mkE(body,'hint','يظهر التصويت بعد اختيار الاثنين.');return;
+   if(votes.every(x=>x!=null)){mkE(body,'qq','تصويت اللاعب ١: '+nm(votes[0])+' — تصويت اللاعب ٢: '+nm(votes[1]));scoreOnce(()=>{if(votes[0]===votes[1]){win(0);win(1);status('اتفاق! نقطة لكل لاعب.')}else status('اختلاف في التصويت!')});showRestart(body)}else mkE(body,'hint','يظهر التصويت بعد اختيار الاثنين.');return;
   }
   if(kind==='speed'){
    const item=PARTY_BANK.speed[round%PARTY_BANK.speed.length],body=heading('⚡ جاوب قبل الوقت','لكل لاعب 8 ثوانٍ. اختر الإجابة الصحيحة بأسرع ما يمكن.');
    mkE(body,'qq',item[0]);[0,1].forEach(i=>{const wrap=mkE(body,'box','');mkE(wrap,'b','اللاعب '+(i+1));item[1].forEach((a,j)=>btn(wrap,a,()=>{if(answers[i]!=null||!canAct(i))return;answers[i]=j;send();render()},'btn back'));if(answers[i]!=null)mkE(wrap,'hint',answers[i]===item[2]?'تمت الإجابة':'إجابة غير صحيحة')});
-   if(answers.every(x=>x!=null)){answers.forEach((x,i)=>{if(x===item[2])win(i)});mkE(body,'qq','الإجابة الصحيحة: '+item[1][item[2]]);showRestart(body)}else if(!timer){timer=setTimeout(()=>{timer=null;answers=answers.map(x=>x==null?-1:x);send();render()},8000);tm.push(timer)}return;
+   if(answers.every(x=>x!=null)){scoreOnce(()=>answers.forEach((x,i)=>{if(x===item[2])win(i)}));mkE(body,'qq','الإجابة الصحيحة: '+item[1][item[2]]);showRestart(body)}else if(!timer){timer=setTimeout(()=>{timer=null;answers=answers.map(x=>x==null?-1:x);send();render()},8000);tm.push(timer)}return;
   }
   if(kind==='draw'){
    const words=['قطة','سيارة','شمس','بيت','سمكة','طائرة','شجرة','ساعة'],word=words[round%words.length],body=heading('🎨 ارسم وخمّن','الرسام يرسم الكلمة، واللاعب الآخر يخمّن.');
