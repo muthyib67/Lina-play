@@ -662,37 +662,38 @@ const R=rng(sd),randomStories=[
 ['الذهب يمكن سحبه إلى أسلاك رفيعة جدًا.','صدق'],['الفيل لا يستطيع القفز.','صدق'],
 ['كل حبات الثلج لها الشكل نفسه تمامًا.','كذب'],['الحوت الأزرق أكبر حيوان معروف على الأرض.','صدق']
 ];
-let entries=[null,null],written=0,guesses=[null,null],score=[0,0],localPhase='write',turn=0,pass=0;
+let entries=[null,null],written=0,guesses=[null,null],localPhase='write',turn=0,pass=0,draftStory='',draftTruth='';
 st('<div id="m" class="msg"></div><div class="qb" id="qb"></div><button class="btn" id="rs">جولة جديدة</button>');
 const e=$('#qb'),randomFill=()=>randomStories[Math.floor(R()*randomStories.length)];
 const selected=(btn,val)=>{btn.style.background=val==='صدق'?'#16a34a':'#dc2626';btn.style.borderColor=val==='صدق'?'#15803d':'#b91c1c';btn.style.color='#fff';btn.style.fontWeight='700'};
-const scoreBoard=()=>{const b=mkE(e,'hint','🏆 النقاط: '+nm(0)+' '+score[0]+'  |  '+nm(1)+' '+score[1]);b.style.cssText='background:#f1f5f9;color:#0f172a;padding:12px;border-radius:12px;font-weight:800;text-align:center;margin:8px 0'};
-const storyCard=(k,guess)=>{const card=mkE(e,'box','');card.style.cssText='display:block;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin:10px 0;text-align:right';
+const scoreBoard=()=>{const b=mkE(e,'hint','🏆 الإجمالي: '+nm(0)+' '+S[0]+'  |  '+nm(1)+' '+S[1]);b.style.cssText='background:#e2e8f0;color:#0f172a;padding:12px;border-radius:12px;font-weight:800;text-align:center;margin:8px 0'};
+const award=k=>{win(k);if(ON)snd({point:k})};
+const storyCard=(k,guess)=>{const card=mkE(e,'box','');card.style.cssText='display:block;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:14px;padding:14px;margin:10px 0;text-align:right';
 const head=mkE(card,'hint','سالفة '+nm(k));head.style.cssText='font-weight:800;color:#334155;margin-bottom:8px';
 const body=mkE(card,'qq',entries[k].story);body.style.cssText='margin:8px 0;white-space:pre-wrap';
-const truth=mkE(card,'qc','الإجابة الصحيحة: '+entries[k].truth);truth.style.cssText='background:'+(entries[k].truth==='صدق'?'#dcfce7':'#fee2e2')+';color:'+(entries[k].truth==='صدق'?'#166534':'#991b1b')+';padding:9px 12px;border-radius:10px;font-weight:800;margin:8px 0';
+const truth=mkE(card,'qc','الإجابة الصحيحة: '+entries[k].truth);truth.style.cssText='background:'+(entries[k].truth==='صدق'?'#15803d':'#b91c1c')+';color:#fff;padding:10px 14px;border-radius:10px;font-weight:800;margin:8px 0;box-shadow:0 2px 5px rgba(15,23,42,.12)';
 if(guess!=null){const g=mkE(card,'hint','تخمين '+nm(1-k)+': '+guess+(guess===entries[k].truth?' — إجابة صحيحة، +1 نقطة':' — إجابة غير صحيحة'));g.style.cssText='color:'+(guess===entries[k].truth?'#15803d':'#b91c1c')+';font-weight:700;margin-top:8px'}
 };
-const finalSummary=()=>{say('انتهت الجولة! هذه السالفتان مع الإجابات والنتيجة النهائية.','');scoreBoard();storyCard(0,guesses[1]);storyCard(1,guesses[0]);const b=mkE(e,'btn','جولة جديدة','button');b.onclick=()=>{snd({restart:1});entries=[null,null];guesses=[null,null];written=0;localPhase='write';turn=0;pass=ON?0:1;draw()}};
+const finalSummary=()=>{say('انتهت الجولة! هذه السالفتان مع الإجابات والنتيجة النهائية.','');scoreBoard();storyCard(0,guesses[1]);storyCard(1,guesses[0]);const b=mkE(e,'btn','جولة جديدة','button');b.onclick=()=>{snd({restart:1});entries=[null,null];guesses=[null,null];written=0;draftStory='';draftTruth='';localPhase='write';turn=0;pass=ON?0:1;draw()}};
 const draw=()=>{
 e.innerHTML='';
 if(!ON){
 if(localPhase==='write'){
 if(pass){say('مرر الجهاز إلى '+nm(turn)+' لكتابة سالفته','p'+turn);mkE(e,'btn','أنا جاهز','button').onclick=()=>{pass=0;draw()};return}
 say('دور '+who(turn)+': اكتب سالفتك وحدد حقيقتها','p'+turn);
-const ta=document.createElement('textarea');ta.rows=4;ta.maxLength=500;ta.placeholder='اكتب سالفتك هنا...';e.appendChild(ta);
-let truth='';const row=mkE(e,'row','');
-[['صدق','صدق'],['كذب','كذب']].forEach(([label,v])=>{const bt=mkE(row,'btn back',label,'button');bt.onclick=()=>{truth=v;row.querySelectorAll('button').forEach(x=>{x.style.background='';x.style.borderColor='';x.style.color=''});selected(bt,v)}});
+const ta=document.createElement('textarea');ta.rows=4;ta.maxLength=500;ta.placeholder='اكتب سالفتك هنا...';ta.value=draftStory;ta.addEventListener('input',()=>draftStory=ta.value);e.appendChild(ta);
+const row=mkE(e,'row','');
+[['صدق','صدق'],['كذب','كذب']].forEach(([label,v])=>{const bt=mkE(row,'btn back',label,'button');bt.onclick=()=>{draftTruth=v;row.querySelectorAll('button').forEach(x=>{x.style.background='';x.style.borderColor='';x.style.color=''});selected(bt,v)}});
 const actions=mkE(e,'row','');
-mkE(actions,'btn back','تعبئة سالفة عشوائية','button').onclick=()=>{const x=randomFill();ta.value=x[0];truth=x[1];row.querySelectorAll('button').forEach(x=>{x.style.background='';x.style.borderColor='';x.style.color='';if(x.textContent===truth)selected(x,truth)})};
-mkE(actions,'btn','إرسال السالفة','button').onclick=()=>{if(!ta.value.trim()){say('اكتب سالفتك أولًا','p'+turn);return}if(!truth){say('حدد صدق أو كذب','p'+turn);return}entries[turn]={story:ta.value.trim(),truth};written++;if(written===1){turn=1;pass=1}else{localPhase='guess';turn=0;pass=1}draw()};
+mkE(actions,'btn back','تعبئة سالفة عشوائية','button').onclick=()=>{const x=randomFill();ta.value=x[0];draftTruth=x[1];row.querySelectorAll('button').forEach(x=>{x.style.background='';x.style.borderColor='';x.style.color='';if(x.textContent===draftTruth)selected(x,draftTruth)})};
+mkE(actions,'btn','إرسال السالفة','button').onclick=()=>{if(!ta.value.trim()){say('اكتب سالفتك أولًا','p'+turn);return}if(!draftTruth){say('حدد صدق أو كذب','p'+turn);return}draftStory=ta.value.trim();entries[turn]={story:draftStory,truth:draftTruth};draftStory='';draftTruth='';written++;if(written===1){turn=1;pass=1}else{localPhase='guess';turn=0;pass=1}draw()};
 return;
 }
 if(localPhase==='guess'){
 scoreBoard();
 if(pass){say('مرر الجهاز إلى '+nm(turn)+' عشان يخمّن سالفة '+nm(1-turn),'p'+turn);mkE(e,'btn','أنا جاهز','button').onclick=()=>{pass=0;draw()};return}
 const target=entries[1-turn];mkE(e,'qq',target.story);say('دور '+who(turn)+': خمن سالفة '+nm(1-turn),'p'+turn);
-[['صدق','صدق'],['كذب','كذب']].forEach(([label,v])=>{const bt=mkE(e,'btn',label,'button');bt.onclick=()=>{guesses[turn]=v;if(v===target.truth)score[turn]++;localPhase='result';pass=1;draw()}});
+[['صدق','صدق'],['كذب','كذب']].forEach(([label,v])=>{const bt=mkE(e,'btn',label,'button');bt.onclick=()=>{guesses[turn]=v;if(v===target.truth)award(turn);localPhase='result';pass=1;draw()}});
 return;
 }
 if(localPhase==='result'){
@@ -717,13 +718,13 @@ return;
 if(!entries[other]){say('تم إرسال سالفتك. ننتظر '+nm(other)+' يرسل سالفته...','p'+other);return}
 if(guesses[me]==null){
 scoreBoard();mkE(e,'qq',entries[other].story);say('وصلتك سالفة '+nm(other)+'. خمن: صدق أو كذب؟','p'+me);
-[['صدق','صدق'],['كذب','كذب']].forEach(([label,v])=>{const bt=mkE(e,'btn',label,'button');bt.onclick=()=>{guesses[me]=v;if(v===entries[other].truth)score[me]++;snd({guess:v});draw()}});
+[['صدق','صدق'],['كذب','كذب']].forEach(([label,v])=>{const bt=mkE(e,'btn',label,'button');bt.onclick=()=>{guesses[me]=v;if(v===entries[other].truth)award(me);snd({guess:v});draw()}});
 return;
 }
 if(guesses[other]==null){scoreBoard();storyCard(other,guesses[me]);say('تم تسجيل تخمينك. ننتظر '+nm(other)+' يخمّن سالفتك...','');return}
 finalSummary();
 };
-NET=m=>{if(!ON)return;const other=1-ON.me;if(m.entry){entries[other]={story:String(m.entry.story||'').slice(0,500),truth:m.entry.truth==='صدق'?'صدق':'كذب'};draw()}else if(m.guess!=null){guesses[other]=m.guess==='صدق'?'صدق':'كذب';if(entries[ON.me]&&guesses[other]===entries[ON.me].truth)score[other]++;draw()}else if(m.restart){entries=[null,null];guesses=[null,null];written=0;localPhase='write';turn=0;pass=0;draw()}};
+NET=m=>{if(!ON)return;const other=1-ON.me;if(m.entry){entries[other]={story:String(m.entry.story||'').slice(0,500),truth:m.entry.truth==='صدق'?'صدق':'كذب'};draw()}else if(m.guess!=null){guesses[other]=m.guess==='صدق'?'صدق':'كذب';if(entries[ON.me]&&guesses[other]===entries[ON.me].truth)award(other);draw()}else if(m.point!=null){const k=m.point|0;if(k===0||k===1){S[k]++;sc();draw()}}else if(m.restart){entries=[null,null];guesses=[null,null];written=0;localPhase='write';turn=0;pass=0;draw()}};
 $('#rs').onclick=rq;draw()
 }
 const TR=[
