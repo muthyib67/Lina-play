@@ -707,12 +707,12 @@ if(localPhase==='final'){finalSummary();return}
 const me=ON.me,other=1-me;
 if(!entries[me]){
 say('اكتب سالفتك وحدد حقيقتها. ستظهر سالفة الطرف الثاني بعد ما يرسل الاثنان.','p'+me);
-const ta=document.createElement('textarea');ta.rows=4;ta.maxLength=500;ta.placeholder='اكتب سالفتك هنا...';e.appendChild(ta);
-let truth='';const row=mkE(e,'row','');
-[['صدق','صدق'],['كذب','كذب']].forEach(([label,v])=>{const bt=mkE(row,'btn back',label,'button');bt.onclick=()=>{truth=v;row.querySelectorAll('button').forEach(x=>{x.style.background='';x.style.borderColor='';x.style.color=''});selected(bt,v)}});
+const ta=document.createElement('textarea');ta.rows=4;ta.maxLength=500;ta.placeholder='اكتب سالفتك هنا...';ta.value=draftStory;ta.addEventListener('input',()=>draftStory=ta.value);e.appendChild(ta);
+const row=mkE(e,'row','');
+[['صدق','صدق'],['كذب','كذب']].forEach(([label,v])=>{const bt=mkE(row,'btn back',label,'button');bt.onclick=()=>{draftTruth=v;row.querySelectorAll('button').forEach(x=>{x.style.background='';x.style.borderColor='';x.style.color=''});selected(bt,v)}});
 const actions=mkE(e,'row','');
-mkE(actions,'btn back','تعبئة سالفة عشوائية','button').onclick=()=>{const x=randomFill();ta.value=x[0];truth=x[1];row.querySelectorAll('button').forEach(x=>{x.style.background='';x.style.borderColor='';x.style.color='';if(x.textContent===truth)selected(x,truth)})};
-mkE(actions,'btn','إرسال السالفة','button').onclick=()=>{if(!ta.value.trim()){say('اكتب سالفتك أولًا','p'+me);return}if(!truth){say('حدد صدق أو كذب','p'+me);return}entries[me]={story:ta.value.trim(),truth};snd({entry:entries[me]});draw()};
+mkE(actions,'btn back','تعبئة سالفة عشوائية','button').onclick=()=>{const x=randomFill();ta.value=x[0];draftTruth=x[1];row.querySelectorAll('button').forEach(x=>{x.style.background='';x.style.borderColor='';x.style.color='';if(x.textContent===draftTruth)selected(x,draftTruth)})};
+mkE(actions,'btn','إرسال السالفة','button').onclick=()=>{if(!ta.value.trim()){say('اكتب سالفتك أولًا','p'+me);return}if(!draftTruth){say('حدد صدق أو كذب','p'+me);return}draftStory=ta.value.trim();entries[me]={story:draftStory,truth:draftTruth};draftStory='';draftTruth='';snd({entry:entries[me]});draw()};
 return;
 }
 if(!entries[other]){say('تم إرسال سالفتك. ننتظر '+nm(other)+' يرسل سالفته...','p'+other);return}
@@ -724,7 +724,7 @@ return;
 if(guesses[other]==null){scoreBoard();storyCard(other,guesses[me]);say('تم تسجيل تخمينك. ننتظر '+nm(other)+' يخمّن سالفتك...','');return}
 finalSummary();
 };
-NET=m=>{if(!ON)return;const other=1-ON.me;if(m.entry){entries[other]={story:String(m.entry.story||'').slice(0,500),truth:m.entry.truth==='صدق'?'صدق':'كذب'};draw()}else if(m.guess!=null){guesses[other]=m.guess==='صدق'?'صدق':'كذب';if(entries[ON.me]&&guesses[other]===entries[ON.me].truth)award(other);draw()}else if(m.point!=null){const k=m.point|0;if(k===0||k===1){S[k]++;sc();draw()}}else if(m.restart){entries=[null,null];guesses=[null,null];written=0;localPhase='write';turn=0;pass=0;draw()}};
+NET=m=>{if(!ON)return;const other=1-ON.me;if(m.entry){entries[other]={story:String(m.entry.story||'').slice(0,500),truth:m.entry.truth==='صدق'?'صدق':'كذب'};draw()}else if(m.guess!=null){guesses[other]=m.guess==='صدق'?'صدق':'كذب';draw()}else if(m.point!=null){const k=m.point|0;if(k===0||k===1){S[k]++;sc();draw()}}else if(m.restart){entries=[null,null];guesses=[null,null];written=0;draftStory='';draftTruth='';localPhase='write';turn=0;pass=0;draw()}};
 $('#rs').onclick=rq;draw()
 }
 const TR=[
