@@ -142,6 +142,9 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 .mc .pt:disabled{cursor:default}
 .mc .st{grid-row:1/3;width:min(48px,calc((100vw - 190px)/6));border-radius:24px;background:#5c3a17;display:grid;place-items:center;font-weight:900;font-size:1.3rem;border:3px solid currentColor}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+/* LINA_AUDIO_V1 */
+#soundToggle{position:fixed;right:14px;bottom:14px;z-index:35;width:44px;height:44px;border:2px solid var(--bd);border-radius:50%;background:var(--card);color:var(--tx);font-size:1.2rem;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.16)}
+
 </style>
 </head>
 <body>
@@ -158,6 +161,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <main>
 <h1>Lina<span>play</span></h1>
 <p class="sub">ألعاب لشخصين، أونلاين أو على جهاز واحد</p>
+<button id="soundToggle" type="button" aria-label="كتم الأصوات" aria-pressed="false" title="كتم/تشغيل الأصوات">🔊</button>
+
 <section class="sb">
 <div class="pl p0"><input id="n0" value="اللاعب ١" aria-label="اسم اللاعب الأول" oninput="nsync()"><b id="s0">0</b></div>
 <div class="vs">ضد</div>
@@ -178,6 +183,43 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 </section>
 </main>
 <script>
+
+// ===== أصوات Lina Play (Web Audio API) =====
+const LINA_AUDIO_V1 = true;
+let linaAudioCtx = null, linaAudioReady = false, linaSoundOn = true;
+try { linaSoundOn = localStorage.getItem('lina_sound_enabled') !== 'false'; } catch(e) {}
+function linaUpdateSoundButton(){
+ const b=document.getElementById('soundToggle'); if(!b)return;
+ b.textContent=linaSoundOn?'🔊':'🔇';
+ b.setAttribute('aria-label',linaSoundOn?'كتم الأصوات':'تشغيل الأصوات');
+ b.setAttribute('aria-pressed',String(!linaSoundOn));
+ b.title=linaSoundOn?'كتم الأصوات':'تشغيل الأصوات';
+}
+function linaUnlockAudio(){
+ if(linaAudioReady)return;
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ if(!linaAudioCtx)linaAudioCtx=new AC();const p=linaAudioCtx.resume();if(p&&p.catch)p.catch(()=>{});
+ linaAudioReady=true;}catch(e){}
+}
+function linaTone(freq,duration,volume,delay){
+ if(!linaSoundOn||!linaAudioReady||!linaAudioCtx||linaAudioCtx.state!=='running')return;
+ try{const now=linaAudioCtx.currentTime+(delay||0),o=linaAudioCtx.createOscillator(),g=linaAudioCtx.createGain();
+ o.type='sine';o.frequency.setValueAtTime(freq,now);g.gain.setValueAtTime(.0001,now);
+ g.gain.exponentialRampToValueAtTime(volume,now+.008);g.gain.exponentialRampToValueAtTime(.0001,now+duration);
+ o.connect(g);g.connect(linaAudioCtx.destination);o.start(now);o.stop(now+duration+.02);}catch(e){}
+}
+function linaClickSound(){linaTone(620,.045,.025,0)}
+function linaSendSound(){linaTone(520,.065,.018,0)}
+function linaReceiveSound(){linaTone(740,.09,.045,0);linaTone(980,.12,.035,.085)}
+document.addEventListener('pointerdown',linaUnlockAudio,{once:true,passive:true});
+document.addEventListener('keydown',linaUnlockAudio,{once:true});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='soundToggle')return;linaClickSound()},true);
+document.addEventListener('click',e=>{if(e.target.closest('#soundToggle')){
+ linaSoundOn=!linaSoundOn;try{localStorage.setItem('lina_sound_enabled',String(linaSoundOn))}catch(x){}
+ linaUpdateSoundButton();if(linaSoundOn)linaClickSound();}},true);
+linaUpdateSoundButton();
+// =========================================
+
 // ====== إعدادات Firebase ======
 const firebaseConfig = {
   apiKey: "AIzaSyA_ommXBFxzCG2bJSNRRfIX2r4NtoctWGI",
@@ -340,7 +382,7 @@ else if(d.k=='rq'){if(ON.req){ON.req=0;unask();if(ON.me==0)openG(cur)}else ask(n
 else if(d.k=='ya'){if(ON.req){ON.req=0;unask();openG(cur)}}
 else if(d.k=='no'){if(ON.req){ON.req=0;ask(nm(1-ON.me)+' رفض الجولة الجديدة',[['تمام',unask]])}}
 else if(d.k=='cn')unask();
-else if(d.k=='ch'&&typeof d.t=='string'){addMsg(nm(1-ON.me),d.t.slice(0,200),0);if($('#cpan').hidden){unr++;badge()}}}
+else if(d.k=='ch'&&typeof d.t=='string'){addMsg(nm(1-ON.me),d.t.slice(0,200),0);linaReceiveSound();if($('#cpan').hidden){unr++;badge()}}}
 let WT=0,CM=0,unr=0,DR=0;
 function fx(i){const b=$('#wn');clearTimeout(WT);b.hidden=false;b.className='wn'+(i<0?'':' p'+i);
 b.innerHTML='<div class="wi">'+(i<0?'🤝':'🏆')+'</div><div class="wt" id="wt"></div><div class="ws" id="wsx"></div><button class="btn" id="wk">تمام</button>';
@@ -664,7 +706,7 @@ $('#cbtn').onclick=()=>{if(DR){DR=0;return}chOpen(true)};
 $('#ccl').onclick=()=>chOpen(false);
 $('#cfm').onsubmit=e=>{e.preventDefault();const v=$('#cin').value.trim().slice(0,200);if(!v||!ON)return;
 if(!ON.ok){addMsg('النظام','انتظر حتى يتصل اللاعب الآخر',0);return}
-emit({k:'ch',t:v});addMsg(nm(ON.me),v,1);$('#cin').value=''};
+emit({k:'ch',t:v});linaSendSound();addMsg(nm(ON.me),v,1);$('#cin').value=''};
 {const Q=new URLSearchParams(location.search).get('room');
 const go=()=>{if(Q){$('#cd').value=Q.toLowerCase();conn(Q.toLowerCase(),1)}};
 if(MY){$('#n0').value=MY;go()}
