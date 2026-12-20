@@ -864,7 +864,7 @@ function partyGame(kind,seed){
   }
   if(kind==='who'){
    const q=PARTY_BANK.who[round%PARTY_BANK.who.length],body=heading('👀 مين فينا؟',q+' اختر الشخص الذي تنطبق عليه العبارة.');
-   [0,1].forEach(i=>btn(body,nm(i),()=>{votes[me()]=i;send();render()},'btn '+(votes[me()]!=null?'back':'')));
+   [0,1].forEach(i=>btn(body,nm(i),()=>{votes[me()]=i;if(!ON)localTurn=1-localTurn;send();render()},'btn '+(votes[me()]!=null?'back':'')));
    if(votes.every(x=>x!=null)){mkE(body,'qq','تصويت اللاعب ١: '+nm(votes[0])+' — تصويت اللاعب ٢: '+nm(votes[1]));scoreOnce(()=>{if(votes[0]===votes[1]){win(0);win(1);status('اتفاق! نقطة لكل لاعب.')}else status('اختلاف في التصويت!')});showRestart(body)}else mkE(body,'hint','يظهر التصويت بعد اختيار الاثنين.');return;
   }
   if(kind==='speed'){
