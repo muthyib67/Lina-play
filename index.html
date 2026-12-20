@@ -873,9 +873,33 @@ function partyGame(kind,seed){
    if(answers.every(x=>x!=null)){scoreOnce(()=>answers.forEach((x,i)=>{if(x===item[2])win(i)}));mkE(body,'qq','الإجابة الصحيحة: '+item[1][item[2]]);showRestart(body)}else if(!timer){timer=setTimeout(()=>{timer=null;answers=answers.map(x=>x==null?-1:x);send();render()},8000);tm.push(timer)}return;
   }
   if(kind==='draw'){
-   const words=['قطة','سيارة','شمس','بيت','سمكة','طائرة','شجرة','ساعة'],word=words[round%words.length],body=heading('🎨 ارسم وخمّن','الرسام يرسم الكلمة، واللاعب الآخر يخمّن.');
-   if(!ON){mkE(body,'hint','اللعبة أونلاين حاليًا للحصول على تجربة رسم متزامنة. أنشئ غرفة وادعُ صديقك.');return}
-   if(ON.me===0){mkE(body,'qq','ارسم: '+word);const c=document.createElement('canvas');c.width=640;c.height=420;c.style='width:100%;background:#fff;border:2px solid var(--bd);border-radius:14px;touch-action:none';body.appendChild(c);const ctx=c.getContext('2d');ctx.lineWidth=8;ctx.lineCap='round';ctx.strokeStyle='#172554';let down=false;c.onpointerdown=ev=>{down=true;const r=c.getBoundingClientRect();ctx.beginPath();ctx.moveTo((ev.clientX-r.left)*c.width/r.width,(ev.clientY-r.top)*c.height/r.height);c.setPointerCapture(ev.pointerId)};c.onpointermove=ev=>{if(!down)return;const r=c.getBoundingClientRect();ctx.lineTo((ev.clientX-r.left)*c.width/r.width,(ev.clientY-r.top)*c.height/r.height);ctx.stroke()};c.onpointerup=()=>{down=false;drawData=c.toDataURL('image/jpeg',.55);send()};btn(body,'مسح الرسم',()=>{ctx.clearRect(0,0,c.width,c.height);drawData='';send()})}else{if(drawData){const img=new Image();img.onload=()=>{const c=document.querySelector('#stage canvas');if(c)c.getContext('2d').drawImage(img,0,0,c.width,c.height)};img.src=drawData}const c=document.createElement('canvas');c.width=640;c.height=420;c.style='width:100%;background:#fff;border:2px solid var(--bd);border-radius:14px';body.appendChild(c);if(drawData){const img=new Image();img.onload=()=>c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.src=drawData}const i=field(body,'وش تتوقع الرسمة؟');btn(body,'إرسال التخمين',()=>{guess=i.value.trim();if(guess===word){win(1);result='إجابة صحيحة!'}else result='مو هي، جرّب مرة ثانية.';send();status(result)});if(result)mkE(body,'qq',result)}
+   const words=['قطة','سيارة','شمس','بيت','سمكة','طائرة','شجرة','ساعة','أسد','فيل','فراشة','تفاحة','بيتزا','آيس كريم','مظلة','نظارة','هاتف','كرة قدم','دراجة','قطار','سفينة','صاروخ','قمر','نجمة','سحابة','مطر','جبل','بحر','نخلة','وردة','مفتاح','كرسي','مصباح','ساعة رملية','كاميرا','حذاء','قبعة','كتاب','قلم','بالون','هدية','تاج','روبوت','ديناصور','سلحفاة','أرنب','زرافة','قرد','دجاجة','تمساح','بيتزا','برج','قلعة','سلم','مروحة','ميكروفون','غيتار','طبل','كوب','ملعقة','ساعة يد','طائرة ورقية'];
+   const word=words[round%words.length],body=heading('🎨 ارسم وخمّن','ارسم الكلمة وخلي اللاعب الثاني يخمّنها. تتغير الأدوار عند الضغط على «انتقال للشخص الثاني».');
+   if(!ON){mkE(body,'hint','اللعبة تحتاج غرفة أونلاين ولاعبًا ثانيًا.');return}
+   const isDrawer=ON.me===drawer;
+   mkE(body,'hint','الجولة '+(round+1)+' · الرسام: '+nm(drawer)+' · المخمّن: '+nm(1-drawer));
+   const c=document.createElement('canvas');c.width=640;c.height=420;c.style='width:100%;max-width:100%;background:#fff;border:2px solid var(--bd);border-radius:14px;touch-action:none;display:block';body.appendChild(c);
+   const ctx=c.getContext('2d');
+   const paint=()=>{ctx.clearRect(0,0,c.width,c.height);if(drawData){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,c.width,c.height);img.src=drawData}};
+   paint();
+   if(isDrawer){
+    mkE(body,'qq','ارسم: '+word);
+    ctx.lineWidth=8;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#172554';let down=false;
+    const point=ev=>{const r=c.getBoundingClientRect();return{x:(ev.clientX-r.left)*c.width/r.width,y:(ev.clientY-r.top)*c.height/r.height}};
+    c.onpointerdown=ev=>{down=true;const p=point(ev);ctx.beginPath();ctx.moveTo(p.x,p.y);c.setPointerCapture(ev.pointerId)};
+    c.onpointermove=ev=>{if(!down)return;const p=point(ev);ctx.lineTo(p.x,p.y);ctx.stroke()};
+    const finish=()=>{if(!down)return;down=false;drawData=c.toDataURL('image/jpeg',.65);send()};
+    c.onpointerup=finish;c.onpointercancel=finish;
+    btn(body,'مسح الرسم',()=>{ctx.clearRect(0,0,c.width,c.height);drawData='';result='';send()});
+   }else{
+    const i=field(body,'وش تتوقع الرسمة؟');i.value=guess||'';
+    btn(body,'إرسال التخمين',()=>{if(!i.value.trim())return;guess=i.value.trim();result=guess.trim().toLowerCase()===word.toLowerCase()?'إجابة صحيحة! أحسنت 🎉':'مو هي، حاول مرة ثانية.';if(result.startsWith('إجابة'))win(1-drawer);send();render()});
+    if(result)mkE(body,'qq',result);
+   }
+   btn(body,'بدء الرسم من جديد',()=>{drawData='';guess='';result='';send();render()});
+   btn(body,'الانتقال للشخص الثاني',()=>{drawer=1-drawer;round++;drawData='';guess='';result='';send();render()});
+   return;
+  }
    return;
   }
  }
