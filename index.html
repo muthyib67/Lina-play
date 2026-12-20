@@ -839,7 +839,7 @@ function partyGame(kind,seed){
  const reset=()=>{if(timer){clearTimeout(timer);timer=null}round++;answers=[null,null];votes=[null,null];question='';result='';drawData='';guess='';locked=false;localTurn=0;detectivePhase=0;if(kind==='detective')secret=pick(PARTY_BANK.detective);send();render()};
  const heading=(t,sub)=>{e.innerHTML='<div class="qb"><div class="qq" id="pg-title"></div><div class="hint" id="pg-sub"></div><div id="pg-body"></div></div>';e.querySelector('#pg-title').textContent=t;e.querySelector('#pg-sub').textContent=sub||'';return e.querySelector('#pg-body')};
  const btn=(root,label,fn,cls='btn')=>{const b=mkE(root,cls,label,'button');b.onclick=fn;return b};
- const field=(root,placeholder)=>{const i=mkE(root,'','input');i.placeholder=placeholder;i.maxLength=120;return i};
+ const field=(root,placeholder)=>{const i=document.createElement('input');i.type='text';i.className='pg-input';i.placeholder=placeholder;i.maxLength=120;i.autocomplete='off';i.style.cssText='display:block;width:100%;box-sizing:border-box;font:inherit;padding:13px 14px;margin:10px 0;border:2px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);';root.appendChild(i);return i};
  const status=(t)=>say(t,'');
  const me=()=>ON?ON.me:localTurn,canAct=i=>!ON||ON.me===i,scoreOnce=fn=>{if(scoredRound===round)return;scoredRound=round;fn()};
  const showRestart=root=>btn(root,'جولة جديدة',reset);
