@@ -874,7 +874,7 @@ function partyGame(kind,seed){
   }
   if(kind==='draw'){
    const words=['قطة','سيارة','شمس','بيت','سمكة','طائرة','شجرة','ساعة','أسد','فيل','فراشة','تفاحة','بيتزا','آيس كريم','مظلة','نظارة','هاتف','كرة قدم','دراجة','قطار','سفينة','صاروخ','قمر','نجمة','سحابة','مطر','جبل','بحر','نخلة','وردة','مفتاح','كرسي','مصباح','ساعة رملية','كاميرا','حذاء','قبعة','كتاب','قلم','بالون','هدية','تاج','روبوت','ديناصور','سلحفاة','أرنب','زرافة','قرد','دجاجة','تمساح','بيتزا','برج','قلعة','سلم','مروحة','ميكروفون','غيتار','طبل','كوب','ملعقة','ساعة يد','طائرة ورقية'];
-   const word=words[round%words.length],body=heading('🎨 ارسم وخمّن','ارسم الكلمة وخلي اللاعب الثاني يخمّنها. تتغير الأدوار عند الضغط على «انتقال للشخص الثاني».');
+   const word=question||words[round%words.length],body=heading('🎨 ارسم وخمّن','اختر كلمة من ثلاثة خيارات، ثم ارسمها ليخمنها اللاعب الثاني.');
    if(!ON){mkE(body,'hint','اللعبة تحتاج غرفة أونلاين ولاعبًا ثانيًا.');return}
    const isDrawer=ON.me===drawer;
    mkE(body,'hint','الجولة '+(round+1)+' · الرسام: '+nm(drawer)+' · المخمّن: '+nm(1-drawer));
@@ -883,6 +883,7 @@ function partyGame(kind,seed){
    const paint=()=>{ctx.clearRect(0,0,c.width,c.height);if(drawData){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,c.width,c.height);img.src=drawData}};
    paint();
    if(isDrawer){
+    if(!question){mkE(body,'qq','اختر ماذا تريد أن ترسم');const options=[...words].sort(()=>Math.random()-.5).slice(0,3);options.forEach(w=>btn(body,w,()=>{question=w;send();render()},'btn back'));return}
     mkE(body,'qq','ارسم: '+word);
     ctx.lineWidth=8;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#172554';let down=false;
     const point=ev=>{const r=c.getBoundingClientRect();return{x:(ev.clientX-r.left)*c.width/r.width,y:(ev.clientY-r.top)*c.height/r.height}};
