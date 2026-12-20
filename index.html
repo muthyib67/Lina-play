@@ -898,9 +898,7 @@ function partyGame(kind,seed){
     if(result)mkE(body,'qq',result);
    }
    btn(body,'بدء الرسم من جديد',()=>{drawData='';guess='';result='';send();render()});
-   btn(body,'الانتقال للشخص الثاني',()=>{drawer=1-drawer;round++;drawData='';guess='';result='';send();render()});
-   return;
-  }
+   btn(body,'الانتقال للشخص الثاني',()=>{drawer=1-drawer;round++;question='';drawData='';guess='';result='';send();render()});
    return;
   }
  }
