@@ -121,8 +121,13 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 .qb input{font:inherit;padding:10px;border:2px solid var(--bd);border-radius:12px;background:var(--bg);color:inherit;text-align:center;min-width:0}
 .qq{background:var(--bg);border:2px solid var(--bd);border-radius:14px;padding:12px;font-weight:800;font-size:1.1rem;text-align:center;word-break:break-word}
 .qb textarea{font:inherit;width:100%;padding:10px;border:2px solid var(--bd);border-radius:12px;background:var(--bg);color:inherit;resize:vertical}
-.qb .qq,.qb .qc{background:#e2e8f0!important;color:#0f172a!important;border-color:#cbd5e1}
-.qc{background:#e2e8f0;border:2px solid currentColor;border-radius:14px;padding:12px;word-break:break-word}
+.qb .qq{background:#172554!important;color:#fff!important;border:2px solid #1e3a8a!important;border-radius:14px;padding:14px;font-weight:900}
+.qb .qc{color:#fff!important;border:0!important;border-radius:14px;padding:14px;font-weight:900}
+.qb .qc[style*="22c55e"],.qb .qc[style*="15803d"]{background:#15803d!important;color:#fff!important}
+.qb .qc[style*="b91c1c"],.qb .qc[style*="dc2626"]{background:#b91c1c!important;color:#fff!important}
+.qb .box{background:#dbeafe!important;border-color:#93c5fd!important;color:#172554!important}
+.qb .box .qq{background:#172554!important;color:#fff!important;border-color:#1e3a8a!important}
+.qb .box .qc{color:#fff!important}
 .qc small{display:block;color:var(--mut);font-weight:700}.qc b{display:block;color:var(--tx);margin-bottom:8px;font-size:1.05rem}.qc p{margin:0;color:var(--tx)}
 .db{direction:ltr;display:grid;grid-template-columns:repeat(4,16px 1fr) 16px;grid-template-rows:repeat(4,16px 1fr) 16px;width:min(320px,calc(100vw - 80px));aspect-ratio:1}
 .db .dt{background:var(--tx);border-radius:50%;margin:3px}
@@ -669,7 +674,7 @@ const e=$('#qb'),randomFill=()=>randomStories[Math.floor(R()*randomStories.lengt
 const selected=(btn,val)=>{btn.style.background=val==='صدق'?'#16a34a':'#dc2626';btn.style.borderColor=val==='صدق'?'#15803d':'#b91c1c';btn.style.color='#fff';btn.style.fontWeight='700'};
 const scoreBoard=()=>{const b=mkE(e,'hint','🏆 الإجمالي: '+nm(0)+' '+S[0]+'  |  '+nm(1)+' '+S[1]);b.style.cssText='background:#e2e8f0;color:#0f172a;padding:12px;border-radius:12px;font-weight:800;text-align:center;margin:8px 0'};
 const award=k=>{win(k);if(ON)snd({point:k})};
-const storyCard=(k,guess)=>{const card=mkE(e,'box','');card.style.cssText='display:block;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:14px;padding:14px;margin:10px 0;text-align:right';
+const storyCard=(k,guess)=>{const card=mkE(e,'box','');card.style.cssText='display:block;background:#dbeafe;border:1px solid #93c5fd;border-radius:14px;padding:14px;margin:10px 0;text-align:right';
 const head=mkE(card,'hint','سالفة '+nm(k));head.style.cssText='font-weight:800;color:#334155;margin-bottom:8px';
 const body=mkE(card,'qq',entries[k].story);body.style.cssText='margin:8px 0;white-space:pre-wrap';
 const truth=mkE(card,'qc','الإجابة الصحيحة: '+entries[k].truth);truth.style.cssText='background:'+(entries[k].truth==='صدق'?'#15803d':'#b91c1c')+';color:#fff;padding:10px 14px;border-radius:10px;font-weight:800;margin:8px 0;box-shadow:0 2px 5px rgba(15,23,42,.12)';
@@ -677,6 +682,9 @@ if(guess!=null){const g=mkE(card,'hint','تخمين '+nm(1-k)+': '+guess+(guess=
 };
 const finalSummary=()=>{say('انتهت الجولة! هذه السالفتان مع الإجابات والنتيجة النهائية.','');scoreBoard();storyCard(0,guesses[1]);storyCard(1,guesses[0]);const b=mkE(e,'btn','جولة جديدة','button');b.onclick=()=>{snd({restart:1});entries=[null,null];guesses=[null,null];written=0;draftStory='';draftTruth='';localPhase='write';turn=0;pass=ON?0:1;draw()}};
 const draw=()=>{
+// احفظ المسودة والاختيار الحاليين قبل إعادة بناء واجهة اللعبة
+const activeTa=e.querySelector('textarea');if(activeTa)draftStory=activeTa.value;
+const activeChoice=e.querySelector('.row button[style*="background"]');if(activeChoice)draftTruth=activeChoice.textContent.trim();
 e.innerHTML='';
 if(!ON){
 if(localPhase==='write'){
