@@ -121,7 +121,8 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 .qb input{font:inherit;padding:10px;border:2px solid var(--bd);border-radius:12px;background:var(--bg);color:inherit;text-align:center;min-width:0}
 .qq{background:var(--bg);border:2px solid var(--bd);border-radius:14px;padding:12px;font-weight:800;font-size:1.1rem;text-align:center;word-break:break-word}
 .qb textarea{font:inherit;width:100%;padding:10px;border:2px solid var(--bd);border-radius:12px;background:var(--bg);color:inherit;resize:vertical}
-.qc{background:var(--bg);border:2px solid currentColor;border-radius:14px;padding:12px;word-break:break-word}
+.qb .qq,.qb .qc{background:#e2e8f0!important;color:#0f172a!important;border-color:#cbd5e1}
+.qc{background:#e2e8f0;border:2px solid currentColor;border-radius:14px;padding:12px;word-break:break-word}
 .qc small{display:block;color:var(--mut);font-weight:700}.qc b{display:block;color:var(--tx);margin-bottom:8px;font-size:1.05rem}.qc p{margin:0;color:var(--tx)}
 .db{direction:ltr;display:grid;grid-template-columns:repeat(4,16px 1fr) 16px;grid-template-rows:repeat(4,16px 1fr) 16px;width:min(320px,calc(100vw - 80px));aspect-ratio:1}
 .db .dt{background:var(--tx);border-radius:50%;margin:3px}
@@ -724,7 +725,7 @@ return;
 if(guesses[other]==null){scoreBoard();storyCard(other,guesses[me]);say('تم تسجيل تخمينك. ننتظر '+nm(other)+' يخمّن سالفتك...','');return}
 finalSummary();
 };
-NET=m=>{if(!ON)return;const other=1-ON.me;if(m.entry){entries[other]={story:String(m.entry.story||'').slice(0,500),truth:m.entry.truth==='صدق'?'صدق':'كذب'};draw()}else if(m.guess!=null){guesses[other]=m.guess==='صدق'?'صدق':'كذب';draw()}else if(m.point!=null){const k=m.point|0;if(k===0||k===1){S[k]++;sc();draw()}}else if(m.restart){entries=[null,null];guesses=[null,null];written=0;draftStory='';draftTruth='';localPhase='write';turn=0;pass=0;draw()}};
+NET=m=>{if(!ON)return;const other=1-ON.me;if(m.entry){entries[other]={story:String(m.entry.story||'').slice(0,500),truth:m.entry.truth==='صدق'?'صدق':'كذب'};if(entries[ON.me])draw();else say('وصلت سالفة '+nm(other)+'. كمل كتابة سالفتك ثم أرسلها.','p'+ON.me)}else if(m.guess!=null){guesses[other]=m.guess==='صدق'?'صدق':'كذب';draw()}else if(m.point!=null){const k=m.point|0;if(k===0||k===1){S[k]++;sc();draw()}}else if(m.restart){entries=[null,null];guesses=[null,null];written=0;draftStory='';draftTruth='';localPhase='write';turn=0;pass=0;draw()}};
 $('#rs').onclick=rq;draw()
 }
 const TR=[
