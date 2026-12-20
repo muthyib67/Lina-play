@@ -701,7 +701,7 @@ mkE(e,'qq',story);
 const correct=mkE(e,'qc','الحقيقة: '+truth);correct.style.background='#dcfce7';correct.style.color='#166534';
 const result=mkE(e,'hint', 'تخمين '+nm(1-turn)+': '+(truth===picked?'صح!':'خطأ'));
 mkE(e,'hint','النقاط: '+nm(0)+' '+score[0]+' - '+score[1]+' '+nm(1));
-const next=mkE(e,'btn','سالفة جديدة','button');next.onclick=()=>{turn=1-turn;stage='write';story='';truth='';picked='';pass=!ON; if(ON)snd({next:1});draw()};
+const next=mkE(e,'btn','سالفة جديدة','button');next.disabled=!!ON&&ON.me!==1-turn;next.onclick=()=>{if(ON&&ON.me!==1-turn)return; if(ON)snd({next:1});turn=1-turn;stage='write';story='';truth='';picked='';pass=!ON;draw()};
 };
 let picked='';
 NET=m=>{if(!ON)return;if(m.story!=null&&m.truth!=null&&(m.author|0)===1-ON.me){story=String(m.story).slice(0,500);truth=m.truth==='صدق'?'صدق':'كذب';stage='guess';draw()}else if(m.pick!=null&&ON.me===turn){picked=String(m.pick);stage='result';if(picked===truth)score[1-turn]++;draw()}else if(m.next){turn=1-turn;stage='write';story='';truth='';picked='';draw()}};
