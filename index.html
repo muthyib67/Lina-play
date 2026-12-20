@@ -195,18 +195,21 @@ function linaUpdateSoundButton(){
  b.setAttribute('aria-pressed',String(!linaSoundOn));
  b.title=linaSoundOn?'كتم الأصوات':'تشغيل الأصوات';
 }
-function linaUnlockAudio(){
+function linaUnlockAudio(e){
  try{
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   if(!linaAudioCtx)linaAudioCtx=new AC();
+  const playButton=!!(e&&e.target&&e.target.closest&&e.target.closest('button')&&!e.target.closest('#soundToggle'));
+  const play=()=>{if(linaAudioCtx&&linaAudioCtx.state==='running'){linaAudioReady=true;if(playButton)linaClickSound()}};
   if(linaAudioCtx.state!=='running'){
    const p=linaAudioCtx.resume();
-   if(p&&p.then)p.then(()=>{linaAudioReady=linaAudioCtx.state==='running'}).catch(()=>{});
-  }else linaAudioReady=true;
+   if(p&&p.then)p.then(play).catch(()=>{});
+  }else{linaAudioReady=true;if(playButton)linaClickSound()}
  }catch(e){}
 }
 function linaTone(freq,duration,volume,delay){
- if(!linaSoundOn||!linaAudioCtx||linaAudioCtx.state!=='running'){if(linaSoundOn)linaUnlockAudio();return;} linaAudioReady=true;
+ if(!linaSoundOn||!linaAudioCtx||linaAudioCtx.state!=='running'){if(linaSoundOn)linaUnlockAudio();return;}
+ linaAudioReady=true;
  try{const now=linaAudioCtx.currentTime+(delay||0),o=linaAudioCtx.createOscillator(),g=linaAudioCtx.createGain();
  o.type='sine';o.frequency.setValueAtTime(freq,now);g.gain.setValueAtTime(.0001,now);
  g.gain.exponentialRampToValueAtTime(volume,now+.008);g.gain.exponentialRampToValueAtTime(.0001,now+duration);
@@ -216,9 +219,7 @@ function linaClickSound(){linaTone(620,.045,.025,0)}
 function linaSendSound(){linaTone(520,.065,.018,0)}
 function linaReceiveSound(){linaTone(740,.09,.045,0);linaTone(980,.12,.035,.085)}
 document.addEventListener('pointerdown',linaUnlockAudio,{capture:true,passive:true});
-document.addEventListener('touchend',linaUnlockAudio,{capture:true,passive:true});
-document.addEventListener('keydown',linaUnlockAudio,{capture:true});
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='soundToggle')return;linaClickSound()},true);
+document.addEventListener('keydown',e=>{if(e.target&&e.target.closest&&e.target.closest('button'))linaUnlockAudio(e);else linaUnlockAudio()}, {capture:true});
 document.addEventListener('click',e=>{if(e.target.closest('#soundToggle')){
  linaSoundOn=!linaSoundOn;try{localStorage.setItem('lina_sound_enabled',String(linaSoundOn))}catch(x){}
  linaUpdateSoundButton();if(linaSoundOn)linaClickSound();}},true);
