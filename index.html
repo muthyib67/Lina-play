@@ -822,6 +822,68 @@ const pr=i=>{fl(i,250);if(ph=='a'){seq.push(i);t=1-t;ph='r';pos=0;show()}
 else if(i!=seq[pos]){d=1;win(1-t);say('❌ أخطأ '+nm(t)+'! فاز '+nm(1-t)+' (تسلسل '+seq.length+')','p'+(1-t))}
 else{pos++;if(pos==seq.length)ph='a';turn()}};
 NET=m=>{const c=m.c|0;if(c>=0&&c<4&&!d)pr(c)};$('#rs').onclick=rq;turn()}
+
+/* LINA PARTY GAMES — six polished two-player games */
+const PARTY_BANK={
+ detective:[['شيء نستخدمه كل يوم ونحمله معنا','الجوال'],['مكان نذهب إليه للتعلم','المدرسة'],['شيء يضيء في الليل','القمر'],['حيوان يعيش في الماء','السمكة'],['شيء نأكله في الفطور','البيض'],['وسيلة نقل تطير','الطائرة']],
+ liar:[{q:'أي معلومة من الثلاث غير صحيحة؟',a:['الأخطبوط له ثلاثة قلوب','العسل لا يفسد بسهولة','الخفاش أعمى تمامًا'],bad:2,why:'الخفافيش ليست عمياء؛ كثير منها يرى ويستخدم تحديد الموقع بالصدى.'},{q:'اكتشف المعلومة الكاذبة',a:['عدد عظام الإنسان البالغ غالبًا 206','الشمس نجم','الذهب يصدأ مثل الحديد'],bad:2,why:'الذهب لا يصدأ مثل الحديد.'},{q:'واحدة فقط غير صحيحة',a:['الحوت الأزرق أكبر حيوان معروف','النعامة تستطيع الطيران لمسافات قصيرة','قلب الروبيان يقع في رأسه'],bad:1,why:'النعامة لا تستطيع الطيران.'}],
+ emoji:[['🦁👑','الأسد الملك'],['🕷️👨','سبايدرمان'],['🚢🧊💔','تايتانيك'],['🧞‍♂️🪔','علاء الدين'],['🐠🔍','البحث عن نيمو'],['❄️👸','فروزن'],['🦇🦸','باتمان'],['🏠🎈','فوق']],
+ who:['مين فينا يضحك في وقت غير مناسب؟','مين فينا يقدر يعيش أسبوع بدون جوال؟','مين فينا يضيع أغراضه أكثر؟','مين فينا يتأخر عن المواعيد؟','مين فينا أكثر واحد يحب المغامرة؟','مين فينا يكتم السر أكثر؟'],
+ speed:[['ما عاصمة اليابان؟',['طوكيو','سيول','بكين','بانكوك'],0],['كم ناتج 12 × 8؟',['86','96','108','88'],1],['ما أكبر كوكب؟',['الأرض','زحل','المشتري','نبتون'],2],['ما الغاز الذي تمتصه النباتات؟',['الأكسجين','الهيدروجين','ثاني أكسيد الكربون','النيتروجين'],2],['كم ضلعًا للمسدس؟',['5','6','7','8'],1],['ما عاصمة أستراليا؟',['سيدني','ملبورن','كانبرا','بيرث'],2]]
+};
+function partyGame(kind,seed){
+ const R=rng(seed),pick=a=>a[Math.floor(R()*a.length)],e=$('#stage');
+ let round=0,answers=[null,null],votes=[null,null],secret=pick(PARTY_BANK.detective),question='',result='',drawData='',drawer=0,guess='',timer=null,locked=false;
+ const send=()=>{if(ON)snd({party:{kind,round,answers,votes,secret,question,result,drawData,drawer,guess}})};
+ const receive=m=>{if(!m.party||m.party.kind!==kind)return;const p=m.party;round=p.round|0;answers=p.answers||[null,null];votes=p.votes||[null,null];secret=p.secret||secret;question=p.question||'';result=p.result||'';drawData=p.drawData||'';drawer=p.drawer|0;guess=p.guess||'';render()};
+ const reset=()=>{round++;answers=[null,null];votes=[null,null];question='';result='';drawData='';guess='';locked=false;if(kind==='detective')secret=pick(PARTY_BANK.detective);send();render()};
+ const heading=(t,sub)=>{e.innerHTML='<div class="qb"><div class="qq" id="pg-title"></div><div class="hint" id="pg-sub"></div><div id="pg-body"></div></div>';e.querySelector('#pg-title').textContent=t;e.querySelector('#pg-sub').textContent=sub||'';return e.querySelector('#pg-body')};
+ const btn=(root,label,fn,cls='btn')=>{const b=mkE(root,cls,label,'button');b.onclick=fn;return b};
+ const field=(root,placeholder)=>{const i=mkE(root,'','input');i.placeholder=placeholder;i.maxLength=120;return i};
+ const status=(t)=>say(t,'');
+ const me=()=>ON?ON.me:0,canAct=i=>!ON||ON.me===i;
+ const showRestart=root=>btn(root,'جولة جديدة',reset);
+ function render(){
+  if(kind==='detective'){
+   const body=heading('🕵️ المحقق','اسأل أسئلة إجابتها نعم أو لا حتى تكتشف الكلمة السرية.');
+   const asker=1,answerer=0;
+   if(!ON){body.textContent='وضع الجهاز الواحد: اللاعب الأول يرى الكلمة سرًا، ثم يمرر الجهاز للاعب الثاني ليبدأ التحقيق.';btn(body,'ابدأ التحقيق',()=>{question='';renderSecret()});return}
+   if(ON.me===answerer){body.textContent='كلمتك السرية: '+secret[1]+' — أجب عن أسئلة المحقق من الشات أو أعطه تلميحًا بنعم أو لا.';btn(body,'أرسل تلميح: نعم',()=>{question='نعم';send()});btn(body,'أرسل تلميح: لا',()=>{question='لا';send()});}
+   else{body.textContent='أنت المحقق. اكتب سؤالك في الشات، ثم اختر تخمينك من هنا.';const i=field(body,'اكتب تخمينك...');btn(body,'تحقق من التخمين',()=>{if(i.value.trim().toLowerCase()===secret[1].toLowerCase()){win(asker);result='صحيح! الكلمة هي '+secret[1];}else result='ليس صحيحًا، حاول مرة أخرى.';status(result);send()});if(question)mkE(body,'qq','آخر إجابة: '+question)}
+   if(result)mkE(body,'qq',result);showRestart(body);return;
+  }
+  if(kind==='liar'){
+   const item=PARTY_BANK.liar[round%PARTY_BANK.liar.length],body=heading('🎭 مين الكذاب؟',item.q);
+   item.a.forEach((a,j)=>btn(body,a,()=>{if(!canAct(ON?ON.me:0))return;answers[me()]=j;send();render()},'btn back'));
+   if(answers[0]!=null&&answers[1]!=null){const correct=answers.map(x=>x===item.bad);correct.forEach((ok,i)=>{if(ok)win(i)});mkE(body,'qq','المعلومة الكاذبة: '+item.a[item.bad]+'. '+item.why);mkE(body,'qq','النتيجة: '+(correct[0]?'اللاعب ١ أصاب':'اللاعب ١ أخطأ')+' — '+(correct[1]?'اللاعب ٢ أصاب':'اللاعب ٢ أخطأ'));showRestart(body)}else mkE(body,'hint','اختاروا إجابة، وتظهر النتيجة بعد اختيار الاثنين.');return;
+  }
+  if(kind==='emoji'){
+   const item=PARTY_BANK.emoji[round%PARTY_BANK.emoji.length],body=heading('🤩 فك الشفرة بالإيموجي','حوّل الرموز إلى اسم فيلم أو شخصية.');
+   mkE(body,'qq',item[0]);[0,1].forEach(i=>{const wrap=mkE(body,'box','');mkE(wrap,'b','إجابة '+(i+1));const inp=field(wrap,'اكتب الإجابة');inp.disabled=answers[i]!=null||!canAct(i);if(answers[i]!=null)inp.value=answers[i];btn(wrap,'تأكيد',()=>{if(!inp.value.trim())return;answers[i]=inp.value.trim();send();render()})});
+   if(answers.every(x=>x!=null)){const ok=answers.map(x=>x.replace(/\s/g,'').toLowerCase()===item[1].replace(/\s/g,'').toLowerCase());ok.forEach((v,i)=>{if(v)win(i)});mkE(body,'qq','الإجابة: '+item[1]+' — '+(ok[0]?'١ صحيح':'١ خطأ')+' / '+(ok[1]?'٢ صحيح':'٢ خطأ'));showRestart(body)}return;
+  }
+  if(kind==='who'){
+   const q=PARTY_BANK.who[round%PARTY_BANK.who.length],body=heading('👀 مين فينا؟',q+' اختر الشخص الذي تنطبق عليه العبارة.');
+   [0,1].forEach(i=>btn(body,nm(i),()=>{votes[me()]=i;send();render()},'btn '+(votes[me()]!=null?'back':'')));
+   if(votes.every(x=>x!=null)){mkE(body,'qq','تصويت اللاعب ١: '+nm(votes[0])+' — تصويت اللاعب ٢: '+nm(votes[1]));if(votes[0]===votes[1]){win(0);win(1);status('اتفاق! نقطة لكل لاعب.')}else status('اختلاف في التصويت!');showRestart(body)}else mkE(body,'hint','يظهر التصويت بعد اختيار الاثنين.');return;
+  }
+  if(kind==='speed'){
+   const item=PARTY_BANK.speed[round%PARTY_BANK.speed.length],body=heading('⚡ جاوب قبل الوقت','لكل لاعب 8 ثوانٍ. اختر الإجابة الصحيحة بأسرع ما يمكن.');
+   mkE(body,'qq',item[0]);[0,1].forEach(i=>{const wrap=mkE(body,'box','');mkE(wrap,'b','اللاعب '+(i+1));item[1].forEach((a,j)=>btn(wrap,a,()=>{if(answers[i]!=null||!canAct(i))return;answers[i]=j;send();render()},'btn back'));if(answers[i]!=null)mkE(wrap,'hint',answers[i]===item[2]?'تمت الإجابة':'إجابة غير صحيحة')});
+   if(answers.every(x=>x!=null)){answers.forEach((x,i)=>{if(x===item[2])win(i)});mkE(body,'qq','الإجابة الصحيحة: '+item[1][item[2]]);showRestart(body)}else if(!timer){timer=setTimeout(()=>{timer=null;answers=answers.map(x=>x==null?-1:x);send();render()},8000);tm.push(timer)}return;
+  }
+  if(kind==='draw'){
+   const words=['قطة','سيارة','شمس','بيت','سمكة','طائرة','شجرة','ساعة'],word=words[round%words.length],body=heading('🎨 ارسم وخمّن','الرسام يرسم الكلمة، واللاعب الآخر يخمّن.');
+   if(!ON){mkE(body,'hint','اللعبة أونلاين حاليًا للحصول على تجربة رسم متزامنة. أنشئ غرفة وادعُ صديقك.');return}
+   if(ON.me===0){mkE(body,'qq','ارسم: '+word);const c=document.createElement('canvas');c.width=640;c.height=420;c.style='width:100%;background:#fff;border:2px solid var(--bd);border-radius:14px;touch-action:none';body.appendChild(c);const ctx=c.getContext('2d');ctx.lineWidth=8;ctx.lineCap='round';ctx.strokeStyle='#172554';let down=false;c.onpointerdown=ev=>{down=true;const r=c.getBoundingClientRect();ctx.beginPath();ctx.moveTo((ev.clientX-r.left)*c.width/r.width,(ev.clientY-r.top)*c.height/r.height);c.setPointerCapture(ev.pointerId)};c.onpointermove=ev=>{if(!down)return;const r=c.getBoundingClientRect();ctx.lineTo((ev.clientX-r.left)*c.width/r.width,(ev.clientY-r.top)*c.height/r.height);ctx.stroke()};c.onpointerup=()=>{down=false;drawData=c.toDataURL('image/jpeg',.55);send()};btn(body,'مسح الرسم',()=>{ctx.clearRect(0,0,c.width,c.height);drawData='';send()})}else{if(drawData){const img=new Image();img.onload=()=>{const c=document.querySelector('#stage canvas');if(c)c.getContext('2d').drawImage(img,0,0,c.width,c.height)};img.src=drawData}const c=document.createElement('canvas');c.width=640;c.height=420;c.style='width:100%;background:#fff;border:2px solid var(--bd);border-radius:14px';body.appendChild(c);if(drawData){const img=new Image();img.onload=()=>c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.src=drawData}const i=field(body,'وش تتوقع الرسمة؟');btn(body,'إرسال التخمين',()=>{guess=i.value.trim();if(guess===word){win(1);result='إجابة صحيحة!'}else result='مو هي، جرّب مرة ثانية.';send();status(result)});if(result)mkE(body,'qq',result)}
+   return;
+  }
+ }
+ function renderSecret(){e.innerHTML='';mkE(e,'qq','الكلمة السرية: '+secret[1]);mkE(e,'hint','احفظها ولا تخلي اللاعب الثاني يشوفها.');btn(e,'تم — مرر الجهاز',()=>{render()})}
+ NET=m=>{receive(m)};
+ render();
+}
+
 const G=[
 {n:'أسئلة وأجوبة',e:'💬',d:'كل واحد يكتب سؤال والثاني يجاوب، بدون نقاط',c:'#6366f1',f:qst},
 {n:'إكس أو',e:'❌',d:'ثلاثة في صف تفوز',c:'#e8344f',f:xo},
@@ -847,7 +909,13 @@ const G=[
 {n:'معلومات عامة',e:'🧐',d:'أول من يجاوب صح، وأول ٥ نقاط تفوز',c:'#0d9488',f:s=>qz(s,TR)},
 {n:'ألغاز',e:'🧩',d:'حلّ اللغز قبل خصمك',c:'#a21caf',f:s=>qz(s,RD)},
 {n:'سباق الكتابة',e:'⌨️',d:'اكتب ٣ عبارات بأسرع وقت',c:'#2563eb',f:typ},
-{n:'سايمون',e:'🎨',d:'كرر التسلسل وزد لون، ومن يخطئ يخسر',c:'#ca8a04',f:sim}];
+{n:'سايمون',e:'🎨',d:'كرر التسلسل وزد لون، ومن يخطئ يخسر',c:'#ca8a04',f:sim},
+{n:'المحقق',e:'🕵️',d:'اكتشف الكلمة السرية بالأسئلة الذكية',c:'#2563eb',f:s=>partyGame('detective',s)},
+{n:'مين الكذاب؟',e:'🎭',d:'ثلاث معلومات، اكتشف المعلومة المزيفة',c:'#dc2626',f:s=>partyGame('liar',s)},
+{n:'فك الشفرة بالإيموجي',e:'🤩',d:'حل الألغاز بالرموز التعبيرية',c:'#f59e0b',f:s=>partyGame('emoji',s)},
+{n:'ارسم وخمّن',e:'🎨',d:'ارسم الكلمة وخلي خصمك يخمّنها',c:'#0d9488',f:s=>partyGame('draw',s)},
+{n:'مين فينا؟',e:'👀',d:'صوّتوا واكتشفوا مدى اتفاقكم',c:'#db2777',f:s=>partyGame('who',s)},
+{n:'جاوب قبل الوقت',e:'⚡',d:'أسئلة سريعة وتحدي الثواني',c:'#ea580c',f:s=>partyGame('speed',s)}];
 $('#list').innerHTML=G.map((g,i)=>'<button class="gc" style="--c:'+g.c+'" data-i="'+i+'"><i>'+g.e+'</i><b>'+g.n+'</b><small>'+g.d+'</small></button>').join('');
 document.querySelectorAll('.gc').forEach(b=>b.onclick=()=>openG(+b.dataset.i));
 $('#mk').onclick=()=>conn(rc(),0);
