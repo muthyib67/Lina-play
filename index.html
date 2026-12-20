@@ -400,13 +400,18 @@ function unask(){$('#ask').hidden=true}
 function rq(){if(!ON){ask('الاثنين موافقين على جولة جديدة؟',[['نعم، ابدأ',()=>{unask();openG(cur)}],['إلغاء',unask,'back']]);return}
 if(!ON.ok||ON.req)return;ON.req=1;emit({k:'rq'});
 ask('طلبت جولة جديدة. بانتظار موافقة '+nm(1-ON.me)+'...',[['إلغاء',()=>{ON.req=0;emit({k:'cn'});unask()},'back']])}
+function scrollChatToLatest(){
+const l=$('#cms');if(!l)return;
+const go=()=>{l.scrollTop=l.scrollHeight};
+requestAnimationFrame(()=>{go();requestAnimationFrame(go)});
+}
 function addMsg(n,t,me){const d=document.createElement('div');d.className='cm'+(me?' me':'');
 const s=document.createElement('small');s.textContent=n;const p=document.createElement('span');p.textContent=t;d.append(s,p);
-const l=$('#cms');l.appendChild(d);while(l.children.length>60)l.removeChild(l.firstChild);l.scrollTop=l.scrollHeight}
+const l=$('#cms');l.appendChild(d);while(l.children.length>60)l.removeChild(l.firstChild);scrollChatToLatest()}
 function badge(){const b=$('#cbd');b.hidden=!unr;b.textContent=unr}
 function clampChat(){const c=$('#chat'),r=c.getBoundingClientRect();
 c.style.left=Math.min(Math.max(0,r.left),Math.max(0,innerWidth-r.width))+'px';c.style.top=Math.min(Math.max(0,r.top),Math.max(0,innerHeight-r.height))+'px';c.style.bottom='auto'}
-function chOpen(o){$('#cpan').hidden=!o;$('#cbtn').hidden=o;if(o){unr=0;badge();clampChat();setTimeout(()=>$('#cin').focus(),0)}else clampChat()}
+function chOpen(o){$('#cpan').hidden=!o;$('#cbtn').hidden=o;if(o){unr=0;badge();clampChat();scrollChatToLatest();setTimeout(()=>{$('#cin').focus();scrollChatToLatest()},0)}else clampChat()}
 function drag(h){const box=$('#chat');h.addEventListener('pointerdown',e=>{if(e.target.closest('.cx'))return;DR=0;
 const sx=e.clientX,sy=e.clientY,r=box.getBoundingClientRect(),ox=r.left,oy=r.top;h.setPointerCapture(e.pointerId);
 const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!DR&&Math.abs(dx)+Math.abs(dy)<6)return;DR=1;
