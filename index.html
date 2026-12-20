@@ -849,7 +849,7 @@ function partyGame(kind,seed){
    const asker=1,answerer=0;
    if(!ON){if(detectivePhase===0){body.textContent='وضع الجهاز الواحد: اللاعب الأول سيشاهد الكلمة السرية، ثم يمرر الجهاز للاعب الثاني ليخمن.';btn(body,'عرض الكلمة للاعب الأول',()=>{detectivePhase=1;render()});return}if(detectivePhase===1){body.textContent='احفظ الكلمة ولا تدع اللاعب الثاني يراها.';mkE(body,'qq',secret[1]);btn(body,'تم — مرر الجهاز للاعب الثاني',()=>{detectivePhase=2;render()});return}const inp=field(body,'اكتب تخمين اللاعب الثاني...');btn(body,'تحقق من التخمين',()=>{if(inp.value.trim()===secret[1]){win(1);status('إجابة صحيحة!')}else status('ليست صحيحة. الكلمة كانت: '+secret[1]);showRestart(body)});return}
    if(ON.me===answerer){body.textContent='كلمتك السرية: '+secret[1]+' — أجب عن أسئلة المحقق من الشات أو أعطه تلميحًا بنعم أو لا.';btn(body,'أرسل تلميح: نعم',()=>{question='نعم';send()});btn(body,'أرسل تلميح: لا',()=>{question='لا';send()});}
-   else{body.textContent='أنت المحقق. اكتب سؤالك في الشات، ثم اختر تخمينك من هنا.';const i=field(body,'اكتب تخمينك...');btn(body,'تحقق من التخمين',()=>{if(i.value.trim().toLowerCase()===secret[1].toLowerCase()){win(asker);result='صحيح! الكلمة هي '+secret[1];}else result='ليس صحيحًا، حاول مرة أخرى.';status(result);send()});if(question)mkE(body,'qq','آخر إجابة: '+question)}
+   else{body.textContent='أنت المحقق. اكتب سؤالك في الشات، ثم اختر تخمينك من هنا.';const i=field(body,'اكتب تخمينك...');btn(body,'تحقق من التخمين',()=>{if(i.value.trim().toLowerCase()===secret[1].toLowerCase()){win(asker);result='صحيح! الكلمة هي '+secret[1];}else result='ليس صحيحًا، حاول مرة أخرى.';send();render()});if(question)mkE(body,'qq','آخر إجابة: '+question)}
    if(result)mkE(body,'qq',result);showRestart(body);return;
   }
   if(kind==='liar'){
