@@ -886,7 +886,13 @@ function partyGame(kind,seed){
     if(!question){mkE(body,'qq','اختر ماذا تريد أن ترسم');const options=[...words].sort(()=>Math.random()-.5).slice(0,3);options.forEach(w=>btn(body,w,()=>{question=w;send();render()},'btn back'));return}
     mkE(body,'qq','ارسم: '+word);
     if(guess)mkE(body,'qq','تخمين اللاعب الثاني: '+guess);
-    if(result){mkE(body,'qq',result);if(result.startsWith('إجابة'))mkE(body,'qq','🏆 اللاعب الثاني خمن الكلمة وفاز!');}
+    if(result){
+     mkE(body,'qq',result);
+     if(result.startsWith('إجابة')){
+      mkE(body,'qq','🏆 اللاعب الثاني خمن الكلمة وفاز! سيتم تبديل الأدوار تلقائيًا بعد 3 ثوانٍ.');
+      if(!timer)timer=setTimeout(()=>{timer=null;drawer=1-drawer;round++;question='';drawData='';guess='';result='';send();render()},3000);
+     }
+    }
     ctx.lineWidth=8;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#172554';let down=false;
     const point=ev=>{const r=c.getBoundingClientRect();return{x:(ev.clientX-r.left)*c.width/r.width,y:(ev.clientY-r.top)*c.height/r.height}};
     c.onpointerdown=ev=>{down=true;const p=point(ev);ctx.beginPath();ctx.moveTo(p.x,p.y);c.setPointerCapture(ev.pointerId)};
