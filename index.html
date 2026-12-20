@@ -694,7 +694,7 @@ if(stage==='guess'){
 if(!ON&&pass){say('مرر الجهاز إلى '+nm(1-turn)+' عشان يخمّن','p'+(1-turn));mkE(e,'btn','أنا جاهز','button').onclick=()=>{pass=0;draw()};return}
 mkE(e,'qq',story);
 say('دور '+who(1-turn)+': هل السالفة كذب أو صدق؟','p'+(1-turn));
-[['صدق','صدق'],['كذب','كذب']].forEach(([label,v])=>{const bt=mkE(e,'btn',label,'button');bt.disabled=!!ON&&ON.me!==1-turn;bt.onclick=()=>{if(ON&&ON.me!==1-turn)return;stage='result';const correct=v===truth;if(correct)score[1-turn]++;if(ON)snd({pick:v});draw()}});
+[['صدق','صدق'],['كذب','كذب']].forEach(([label,v])=>{const bt=mkE(e,'btn',label,'button');bt.disabled=!!ON&&ON.me!==1-turn;bt.onclick=()=>{if(ON&&ON.me!==1-turn)return;picked=v;stage='result';if(picked===truth)score[1-turn]++;if(ON)snd({pick:v});draw()}});
 return;
 }
 mkE(e,'qq',story);
