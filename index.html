@@ -223,6 +223,59 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
  #stage{padding:40px}
 }
 
+
+/* LINA BOMB DEFUSAL */
+.bomb-game{width:100%;max-width:1180px;margin:0 auto;color:var(--tx);display:flex;flex-direction:column;gap:14px}
+.bomb-top{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;background:linear-gradient(135deg,#101827,#26354b);color:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 8px 24px rgba(15,23,42,.18)}
+.bomb-brand{font-weight:950;font-size:1rem;letter-spacing:.04em}.bomb-brand small{display:block;color:#cbd5e1;font-size:.72rem;font-weight:600;letter-spacing:0}
+.bomb-clock{font-variant-numeric:tabular-nums;direction:ltr;font-size:clamp(1.7rem,5vw,2.5rem);font-weight:950;line-height:1;text-align:center;background:#0b1220;border:2px solid #64748b;border-radius:12px;padding:10px 14px;min-width:112px}
+.bomb-clock.danger{color:#fecaca;border-color:#ef4444;animation:bombPulse 1s infinite}
+.bomb-status{text-align:left;font-weight:800;font-size:.85rem}.bomb-status small{display:block;color:#cbd5e1;font-weight:600}
+.bomb-role{border-radius:12px;padding:10px 13px;font-weight:900;text-align:center;background:#e0f2fe;color:#075985;border:1px solid #7dd3fc}
+.bomb-role.manual{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.bomb-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:14px;align-items:start}
+.bomb-panel{background:var(--card);border:2px solid var(--bd);border-radius:18px;padding:16px;min-width:0;box-shadow:0 5px 18px rgba(15,23,42,.05)}
+.bomb-panel h3{margin:0 0 5px;font-size:1.1rem}.bomb-muted{color:var(--mut);font-size:.88rem;margin:0 0 12px}
+.bomb-device{background:linear-gradient(145deg,#202b3d,#111827);border:5px solid #475569;border-radius:22px;padding:15px;color:#f8fafc;box-shadow:inset 0 0 0 2px #0f172a,0 8px 22px rgba(0,0,0,.16)}
+.bomb-device-head{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #475569;padding-bottom:10px;margin-bottom:12px}
+.bomb-device-head b{font-size:1rem;letter-spacing:.08em}.bomb-serial{font:800 .9rem ui-monospace,monospace;letter-spacing:.18em;background:#0b1220;border:1px solid #64748b;border-radius:7px;padding:5px 9px}
+.bomb-module{border:1px solid #526176;background:#263449;border-radius:13px;padding:12px;margin-top:10px}
+.bomb-module-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.bomb-module-head b{font-size:.92rem}.bomb-chip{font-size:.72rem;font-weight:900;border-radius:20px;padding:4px 8px;background:#475569;color:#e2e8f0;white-space:nowrap}
+.bomb-chip.done{background:#14532d;color:#bbf7d0}
+.bomb-wires{display:grid;gap:9px}
+.bomb-wire{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border:2px solid #64748b;border-radius:9px;background:#172033;color:#fff;font:inherit;font-weight:800;cursor:pointer;text-align:right}
+.bomb-wire:disabled{opacity:.45;cursor:default}
+.bomb-wire i{height:8px;flex:1;border-radius:10px;box-shadow:0 1px 3px #0008}
+.bomb-wire span{font-size:.75rem;color:#cbd5e1;min-width:56px}
+.bomb-wire.red i{background:#ef4444}.bomb-wire.blue i{background:#3b82f6}.bomb-wire.yellow i{background:#facc15}.bomb-wire.white i{background:#f8fafc}.bomb-wire.green i{background:#22c55e}
+.bomb-symbols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.bomb-symbol{min-height:48px;border:2px solid #64748b;border-radius:10px;background:#0f172a;color:#fff;font-size:1.35rem;font-weight:900;cursor:pointer}
+.bomb-symbol:disabled{opacity:.35;cursor:default}
+.bomb-colors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.bomb-color{height:42px;border:3px solid #cbd5e1;border-radius:9px;cursor:pointer}
+.bomb-color:disabled{opacity:.35;cursor:default}
+.bomb-color.red{background:#ef4444}.bomb-color.blue{background:#3b82f6}.bomb-color.yellow{background:#eab308}.bomb-color.green{background:#22c55e}
+.bomb-progress{font-size:.75rem;color:#cbd5e1;margin-top:8px;text-align:center}
+.bomb-guide{display:flex;flex-direction:column;gap:10px}
+.bomb-guide-card{border:1px solid var(--bd);border-radius:13px;padding:12px;background:var(--bg)}
+.bomb-guide-card b{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.bomb-guide-card p{margin:0;font-size:.9rem;line-height:1.65}
+.bomb-seq{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:9px}
+.bomb-seq span{display:grid;place-items:center;min-width:34px;height:34px;border-radius:8px;background:#172554;color:#fff;font-weight:900;padding:0 8px}
+.bomb-color-seq span{width:28px;min-width:28px;height:28px;border:2px solid #64748b;border-radius:7px;padding:0}
+.bomb-strikes{display:flex;gap:7px;align-items:center;justify-content:center;margin:4px 0;color:#fecaca;font-size:1.5rem}
+.bomb-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.bomb-actions .btn{margin:0}
+.bomb-notice{padding:12px 14px;border-radius:12px;background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a;font-weight:700;text-align:center}
+.bomb-notice.good{background:#dcfce7;border-color:#86efac;color:#166534}
+.bomb-notice.bad{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+.bomb-help{font-size:.82rem;color:var(--mut);text-align:center;margin:0}
+.bomb-hidden{display:none!important}
+@keyframes bombPulse{50%{box-shadow:0 0 0 5px #ef444433}}
+@media(max-width:760px){.bomb-layout{grid-template-columns:1fr}.bomb-top{grid-template-columns:1fr auto}.bomb-status{grid-column:1/-1;text-align:center}.bomb-clock{grid-column:2;grid-row:1}.bomb-panel{padding:12px}.bomb-device{padding:10px}.bomb-symbol{min-height:44px}}
+@media(min-width:1000px){.bomb-game{gap:18px}.bomb-panel{padding:20px}.bomb-device{padding:20px}.bomb-module{padding:15px}.bomb-guide-card{padding:16px}}
+
 </style>
 </head>
 <body>
@@ -987,7 +1040,139 @@ function partyGame(kind,seed){
  render();
 }
 
+
+/* CO-OP GAME: BOMB DEFUSAL */
+function bombDefusalGame(seed){
+ const e=$('#stage'),R=rng(seed|0),pick=a=>a[Math.floor(R()*a.length)];
+ const palette=['red','blue','yellow','white'],sym=['◆','●','▲','★'];
+ const shuffle=a=>{const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x};
+ let state=null,tick=null,localRound=0,finishedSound=false;
+ const isOnline=()=>!!(ON&&ON.ok),isDefuser=()=>!ON||ON.me===0;
+ const makeState=round=>{
+  const rr=rng(((seed|0)+round*7919+101)|0),choose=a=>a[Math.floor(rr()*a.length)];
+  const wires=['red','blue','yellow','white'].sort(()=>rr()-.5);
+  const serial=String(100+Math.floor(rr()*900));
+  const even=serial.split('').reduce((a,b)=>a+Number(b),0)%2===0;
+  const wireTarget=even?wires.indexOf('red'):wires.lastIndexOf('blue');
+  return {round,rev:0,status:'ready',startedAt:0,timeLimit:180000,strikes:0,serial,wires,wireTarget,
+   keySymbols:shuffle(sym),keySequence:shuffle(sym),keyProgress:0,
+   memorySequence:Array.from({length:5},()=>choose(['red','blue','yellow','green'])),memoryProgress:0,
+   solved:{wires:false,key:false,memory:false}};
+ };
+ state=makeState(0);
+ const send=()=>{if(isOnline())snd({bomb:{state}})};
+ const remaining=()=>state.startedAt?Math.max(0,state.timeLimit-(Date.now()-state.startedAt)):state.timeLimit;
+ const fmt=ms=>{const n=Math.ceil(ms/1000);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
+ const moduleDone=()=>Object.values(state.solved).every(Boolean);
+ const roleLabel=()=>isDefuser()?'فني القنبلة · أنت تتحكم بالجهاز':'خبير التعليمات · أنت تقرأ الدليل';
+ function commit(){state.rev=(state.rev||0)+1;send();render()}
+ function strike(reason){
+  if(state.status!=='running')return;
+  state.strikes++;
+  if(state.strikes>=3){state.status='failed';state.failure=reason||'انتهت المحاولات';}
+  else state.notice='خطأ! '+(reason||'راجع التعليمات')+' — بقي '+(3-state.strikes)+' محاولات.';
+  if(linaSoundOn&&typeof linaTone==='function'){linaTone(180,.22,.07,0);linaTone(130,.25,.05,.18)}
+  commit();
+ }
+ function success(){
+  if(moduleDone()){state.status='won';state.notice='تم تعطيل القنبلة بنجاح!';}
+  commit();
+ }
+ function start(){
+  if(!isDefuser()||state.status!=='ready')return;
+  state.status='running';state.startedAt=Date.now();state.notice='بدأ العد التنازلي. تواصلوا بسرعة!';
+  commit();
+ }
+ function restart(){
+  if(!isDefuser())return;
+  localRound++;state=makeState(localRound);finishedSound=false;commit();
+ }
+ function cutWire(i){
+  if(!isDefuser()||state.status!=='running'||state.solved.wires)return;
+  if(i===state.wireTarget){state.solved.wires=true;state.notice='تم تعطيل وحدة الأسلاك.';if(linaSoundOn)linaTone(880,.12,.045,0);if(moduleDone())state.status='won';commit()}
+  else strike('تم قطع سلك خاطئ');
+ }
+ function pressKey(k){
+  if(!isDefuser()||state.status!=='running'||state.solved.key)return;
+  if(k===state.keySequence[state.keyProgress]){state.keyProgress++;if(state.keyProgress===state.keySequence.length){state.solved.key=true;state.notice='تم فك قفل لوحة الرموز.';if(linaSoundOn)linaTone(920,.12,.04,0);if(moduleDone())state.status='won'}else state.notice='صحيح! أكمل تسلسل الرموز.';commit()}
+  else{state.keyProgress=0;strike('تسلسل الرموز غير صحيح')}
+ }
+ function pressColor(c){
+  if(!isDefuser()||state.status!=='running'||state.solved.memory)return;
+  if(c===state.memorySequence[state.memoryProgress]){state.memoryProgress++;if(state.memoryProgress===state.memorySequence.length){state.solved.memory=true;state.notice='تم اجتياز اختبار الذاكرة.';if(linaSoundOn)linaTone(960,.14,.04,0);if(moduleDone())state.status='won'}else state.notice='مطابقة صحيحة، تابع التسلسل.';commit()}
+  else{state.memoryProgress=0;strike('تسلسل الألوان غير صحيح')}
+ }
+ function render(){
+  const left=remaining(),statusText=state.status==='ready'?'جاهز للبدء':state.status==='running'?'القنبلة نشطة':state.status==='won'?'تم إبطال القنبلة':'انفجرت القنبلة';
+  const roleClass=isDefuser()?'':' manual';
+  e.innerHTML=`<div class="bomb-game">
+   <div class="bomb-top">
+    <div class="bomb-brand">LINA PLAY <small>CO-OP MISSION / 01</small></div>
+    <div class="bomb-clock" id="bomb-clock">${fmt(left)}</div>
+    <div class="bomb-status" id="bomb-status">${statusText}<small>${state.status==='ready'?'استعدوا قبل تشغيل المؤقت':state.status==='running'?'الوقت المتبقي لإنجاز المهمة':'انتهت الجولة'}</small></div>
+   </div>
+   <div class="bomb-role${roleClass}">${roleLabel()}</div>
+   <div class="bomb-layout">
+    <section class="bomb-panel" id="bomb-main"></section>
+    <aside class="bomb-panel" id="bomb-manual"></aside>
+   </div>
+   <div class="bomb-notice ${state.status==='won'?'good':state.status==='failed'?'bad':''}" id="bomb-notice" aria-live="polite">${state.notice||'تواصلوا مع بعض، ولا تتسرعوا في الضغط.'}</div>
+   <div class="bomb-strikes" aria-label="الأخطاء">${[0,1,2].map(i=>'<span>'+(i<state.strikes?'✖':'♡')+'</span>').join('')}<small style="font-size:.75rem;color:var(--mut)">الأخطاء ${state.strikes}/3</small></div>
+   <div class="bomb-actions" id="bomb-actions"></div>
+   <p class="bomb-help">الفني فقط يضغط على وحدات القنبلة. خبير التعليمات يقرأ الدليل ويوجّه زميله.</p>
+  </div>`;
+  const main=e.querySelector('#bomb-main'),manual=e.querySelector('#bomb-manual'),actions=e.querySelector('#bomb-actions');
+  const done=Object.values(state.solved).filter(Boolean).length;
+  if(isDefuser()){
+   main.innerHTML='<h3>القنبلة — لوحة التحكم</h3><p class="bomb-muted">نفّذ التعليمات التي يمليها عليك زميلك. لا تخمّن.</p><div class="bomb-device"><div class="bomb-device-head"><b>⚠️ DEVICE CONTROL</b><span class="bomb-serial">SN '+state.serial+'</span></div><div id="bomb-modules"></div></div>';
+   const mods=main.querySelector('#bomb-modules');
+   const wire=mkE(mods,'bomb-module','');wire.innerHTML='<div class="bomb-module-head"><b>01 · الأسلاك</b><span class="bomb-chip '+(state.solved.wires?'done':'')+'">'+(state.solved.wires?'مكتمل':'غير مكتمل')+'</span></div><div class="bomb-wires" id="bomb-wires"></div>';
+   state.wires.forEach((c,i)=>{const b=mkE(wire,'bomb-wire '+c,'');b.innerHTML='<span>السلك '+(i+1)+'</span><i></i><b>✂</b>';b.disabled=state.status!=='running'||state.solved.wires;b.onclick=()=>cutWire(i)});
+   const key=mkE(mods,'bomb-module','');key.innerHTML='<div class="bomb-module-head"><b>02 · لوحة الرموز</b><span class="bomb-chip '+(state.solved.key?'done':'')+'">'+(state.solved.key?'مكتمل':state.keyProgress+'/'+state.keySequence.length)+'</span></div><div class="bomb-symbols" id="bomb-symbols"></div><div class="bomb-progress">أدخل الرموز حسب الترتيب الذي يقرأه زميلك</div>';
+   state.keySymbols.forEach(k=>{const b=mkE(key,'bomb-symbol',k,'button');b.disabled=state.status!=='running'||state.solved.key;b.onclick=()=>pressKey(k)});
+   const mem=mkE(mods,'bomb-module','');mem.innerHTML='<div class="bomb-module-head"><b>03 · اختبار الذاكرة</b><span class="bomb-chip '+(state.solved.memory?'done':'')+'">'+(state.solved.memory?'مكتمل':state.memoryProgress+'/'+state.memorySequence.length)+'</span></div><div class="bomb-colors" id="bomb-colors"></div><div class="bomb-progress">اضغط الألوان بالتسلسل الذي يمليه عليك زميلك</div>';
+   ['red','blue','yellow','green'].forEach(c=>{const b=mkE(mem,'bomb-color '+c,'','button');b.setAttribute('aria-label',c);b.disabled=state.status!=='running'||state.solved.memory;b.onclick=()=>pressColor(c)});
+  }else{
+   main.innerHTML='<h3>مهمتك — اقرأ الدليل بوضوح</h3><p class="bomb-muted">أنت خبير التعليمات. لا توجد أزرار للتحكم؛ وجّه الفني خطوة بخطوة.</p><div class="bomb-notice">اقرأ كل بطاقة، ثم أعطِ زميلك التعليمات عبر الشات.</div><div class="bomb-guide" id="bomb-guide"></div>';
+   const guide=main.querySelector('#bomb-guide');
+   const w=mkE(guide,'bomb-guide-card','');mkE(w,'b','✂️ 01 · دليل الأسلاك');mkE(w,'p','الرقم التسلسلي هو '+state.serial+'. اجمع أرقامه: إذا كان المجموع زوجياً اقطع أول سلك أحمر من اليسار، وإذا كان فردياً اقطع آخر سلك أزرق من اليسار.');
+   const k=mkE(guide,'bomb-guide-card','');mkE(k,'b','🔣 02 · ترتيب الرموز');mkE(k,'p','أمْلِ على الفني الرموز التالية بالترتيب:');const ks=mkE(k,'bomb-seq','');state.keySequence.forEach(x=>mkE(ks,'span',x));
+   const m=mkE(guide,'bomb-guide-card','');mkE(m,'b','🧠 03 · تسلسل الذاكرة');mkE(m,'p','أمْلِ على الفني الألوان التالية بالترتيب:');const ms=mkE(m,'bomb-seq bomb-color-seq','');state.memorySequence.forEach(x=>mkE(ms,'span '+x,''));
+   const reminder=mkE(guide,'bomb-guide-card','');mkE(reminder,'b','📟 حالة المهمة');mkE(reminder,'p','الوحدات المكتملة: '+done+'/3. الأخطاء: '+state.strikes+'/3. الوقت المتبقي: '+fmt(left)+'.');
+  }
+  if(state.status==='ready'){
+   if(isDefuser()){const b=mkE(actions,'button btn','تشغيل المؤقت وبدء المهمة');b.onclick=start}
+   else mkE(actions,'div','bomb-notice','بانتظار الفني لتشغيل المؤقت.');
+  }else if(state.status==='won'||state.status==='failed'){
+   const b=mkE(actions,'button btn','إعادة المهمة من البداية');b.onclick=restart;
+   if(state.status==='won'&&!finishedSound){finishedSound=true;if(linaSoundOn){linaTone(660,.12,.05,0);linaTone(880,.16,.05,.14);linaTone(1100,.2,.05,.3)}}
+  }else if(!isDefuser())mkE(actions,'div','bomb-notice','المهمة جارية — استمر بتوجيه زميلك.');
+ }
+ function tickTime(){
+  if(!e.querySelector('#bomb-clock'))return;
+  const ms=remaining(),clock=e.querySelector('#bomb-clock');
+  clock.textContent=fmt(ms);clock.classList.toggle('danger',ms<=30000&&state.status==='running');
+  const stx=e.querySelector('#bomb-status');
+  if(stx)stx.innerHTML=(state.status==='running'?'القنبلة نشطة':'')+'<small>'+(state.status==='running'?'الوقت المتبقي لإنجاز المهمة':state.status==='ready'?'استعدوا قبل تشغيل المؤقت':'انتهت الجولة')+'</small>';
+  if(ms<=0&&state.status==='running'&&isDefuser()){state.status='failed';state.failure='انتهى الوقت';state.notice='انتهى الوقت! لم تتمكنوا من تعطيل القنبلة.';commit()}
+ }
+ function receive(m){
+  if(!m.bomb||!m.bomb.state)return;
+  const incoming=m.bomb.state;
+  if(typeof incoming.rev!=='number'||incoming.rev<=(state.rev||0))return;
+  state=incoming;render();
+ }
+ function localOnly(){
+  e.innerHTML='<div class="bomb-game"><div class="bomb-role">هذه المهمة مصممة للتعاون أونلاين بين لاعبين.</div><div class="bomb-notice">أنشئ غرفة أونلاين من أعلى الصفحة، وأرسل رمز الغرفة لصديقك. بعد اتصالكما افتحا لعبة فك القنبلة.</div><div class="bomb-panel"><h3>كيف تلعبون؟</h3><p>لاعب واحد يتحكم بالقنبلة ويشاهد لوحة الأسلاك والرموز والألوان. اللاعب الثاني يشاهد دليل التعليمات فقط، ويقرأ الحلول لزميله. لديكم 3 دقائق و3 أخطاء مسموحة.</p></div></div>';
+ }
+ if(!isOnline()){localOnly();return}
+ NET=receive;
+ render();
+ tick=setInterval(tickTime,250);tm.push(tick);
+}
+
 const G=[
+{n:'فك القنبلة',e:'💣',d:'تعاونوا لفك الوحدات قبل انتهاء الوقت',c:'#dc2626',f:bombDefusalGame},
 {n:'أسئلة وأجوبة',e:'💬',d:'كل واحد يكتب سؤال والثاني يجاوب، بدون نقاط',c:'#6366f1',f:qst},
 {n:'إكس أو',e:'❌',d:'ثلاثة في صف تفوز',c:'#e8344f',f:xo},
 {n:'أربعة في صف',e:'🔴',d:'أسقط الأقراص وكوّن أربعة',c:'#2347c8',f:c4},
