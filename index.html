@@ -1049,13 +1049,13 @@ function bombDefusalGame(seed){
  let state=null,tick=null,localRound=0,finishedSound=false;
  const isOnline=()=>!!(ON&&ON.ok),isDefuser=()=>!ON||ON.me===0;
  const makeState=round=>{
-  const rr=rng(((seed|0)+round*7919+101)|0),choose=a=>a[Math.floor(rr()*a.length)];
-  const wires=['red','blue','yellow','white'].sort(()=>rr()-.5);
+  const rr=rng(((seed|0)+round*7919+101)|0),choose=a=>a[Math.floor(rr()*a.length)],sh=a=>{const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(rr()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x};
+  const wires=sh(['red','blue','yellow','white']);
   const serial=String(100+Math.floor(rr()*900));
   const even=serial.split('').reduce((a,b)=>a+Number(b),0)%2===0;
   const wireTarget=even?wires.indexOf('red'):wires.lastIndexOf('blue');
   return {round,rev:0,status:'ready',startedAt:0,timeLimit:180000,strikes:0,serial,wires,wireTarget,
-   keySymbols:shuffle(sym),keySequence:shuffle(sym),keyProgress:0,
+   keySymbols:sh(sym),keySequence:sh(sym),keyProgress:0,
    memorySequence:Array.from({length:5},()=>choose(['red','blue','yellow','green'])),memoryProgress:0,
    solved:{wires:false,key:false,memory:false}};
  };
@@ -1085,7 +1085,7 @@ function bombDefusalGame(seed){
  }
  function restart(){
   if(!isDefuser())return;
-  localRound++;state=makeState(localRound);finishedSound=false;commit();
+  const nextRev=(state.rev||0)+1;localRound++;state=makeState(localRound);state.rev=nextRev;finishedSound=false;send();render();
  }
  function cutWire(i){
   if(!isDefuser()||state.status!=='running'||state.solved.wires)return;
@@ -1135,16 +1135,16 @@ function bombDefusalGame(seed){
   }else{
    main.innerHTML='<h3>مهمتك — اقرأ الدليل بوضوح</h3><p class="bomb-muted">أنت خبير التعليمات. لا توجد أزرار للتحكم؛ وجّه الفني خطوة بخطوة.</p><div class="bomb-notice">اقرأ كل بطاقة، ثم أعطِ زميلك التعليمات عبر الشات.</div><div class="bomb-guide" id="bomb-guide"></div>';
    const guide=main.querySelector('#bomb-guide');
-   const w=mkE(guide,'bomb-guide-card','');mkE(w,'b','✂️ 01 · دليل الأسلاك');mkE(w,'p','الرقم التسلسلي هو '+state.serial+'. اجمع أرقامه: إذا كان المجموع زوجياً اقطع أول سلك أحمر من اليسار، وإذا كان فردياً اقطع آخر سلك أزرق من اليسار.');
-   const k=mkE(guide,'bomb-guide-card','');mkE(k,'b','🔣 02 · ترتيب الرموز');mkE(k,'p','أمْلِ على الفني الرموز التالية بالترتيب:');const ks=mkE(k,'bomb-seq','');state.keySequence.forEach(x=>mkE(ks,'span',x));
-   const m=mkE(guide,'bomb-guide-card','');mkE(m,'b','🧠 03 · تسلسل الذاكرة');mkE(m,'p','أمْلِ على الفني الألوان التالية بالترتيب:');const ms=mkE(m,'bomb-seq bomb-color-seq','');state.memorySequence.forEach(x=>mkE(ms,'span '+x,''));
-   const reminder=mkE(guide,'bomb-guide-card','');mkE(reminder,'b','📟 حالة المهمة');mkE(reminder,'p','الوحدات المكتملة: '+done+'/3. الأخطاء: '+state.strikes+'/3. الوقت المتبقي: '+fmt(left)+'.');
+   const w=mkE(guide,'bomb-guide-card','');mkE(w,'','✂️ 01 · دليل الأسلاك','b');mkE(w,'','الرقم التسلسلي هو '+state.serial+'. اجمع أرقامه: إذا كان المجموع زوجياً اقطع أول سلك أحمر من اليسار، وإذا كان فردياً اقطع آخر سلك أزرق من اليسار.','p');
+   const k=mkE(guide,'bomb-guide-card','');mkE(k,'','🔣 02 · ترتيب الرموز','b');mkE(k,'','أمْلِ على الفني الرموز التالية بالترتيب:','p');const ks=mkE(k,'bomb-seq','');state.keySequence.forEach(x=>mkE(ks,'',''+x,'span'));
+   const m=mkE(guide,'bomb-guide-card','');mkE(m,'','🧠 03 · تسلسل الذاكرة','b');mkE(m,'','أمْلِ على الفني الألوان التالية بالترتيب:','p');const ms=mkE(m,'bomb-seq bomb-color-seq','');state.memorySequence.forEach(x=>mkE(ms,x,'','span'));
+   const reminder=mkE(guide,'bomb-guide-card','');mkE(reminder,'','📟 حالة المهمة','b');mkE(reminder,'','الوحدات المكتملة: '+done+'/3. الأخطاء: '+state.strikes+'/3. الوقت المتبقي: '+fmt(left)+'.','p');
   }
   if(state.status==='ready'){
-   if(isDefuser()){const b=mkE(actions,'button btn','تشغيل المؤقت وبدء المهمة');b.onclick=start}
-   else mkE(actions,'div','bomb-notice','بانتظار الفني لتشغيل المؤقت.');
+   if(isDefuser()){const b=mkE(actions,'btn','تشغيل المؤقت وبدء المهمة','button');b.onclick=start}
+   else mkE(actions,'bomb-notice','بانتظار الفني لتشغيل المؤقت.');
   }else if(state.status==='won'||state.status==='failed'){
-   const b=mkE(actions,'button btn','إعادة المهمة من البداية');b.onclick=restart;
+   const b=mkE(actions,'btn','إعادة المهمة من البداية','button');b.onclick=restart;
    if(state.status==='won'&&!finishedSound){finishedSound=true;if(linaSoundOn){linaTone(660,.12,.05,0);linaTone(880,.16,.05,.14);linaTone(1100,.2,.05,.3)}}
   }else if(!isDefuser())mkE(actions,'div','bomb-notice','المهمة جارية — استمر بتوجيه زميلك.');
  }
