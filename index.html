@@ -666,7 +666,14 @@ let entries=[null,null],written=0,guesses=[null,null],score=[0,0],localPhase='wr
 st('<div id="m" class="msg"></div><div class="qb" id="qb"></div><button class="btn" id="rs">جولة جديدة</button>');
 const e=$('#qb'),randomFill=()=>randomStories[Math.floor(R()*randomStories.length)];
 const selected=(btn,val)=>{btn.style.background=val==='صدق'?'#16a34a':'#dc2626';btn.style.borderColor=val==='صدق'?'#15803d':'#b91c1c';btn.style.color='#fff';btn.style.fontWeight='700'};
-const startGuess=()=>{if(entries[0]&&entries[1]){localPhase='guess';turn=0;pass=!ON}};
+const scoreBoard=()=>{const b=mkE(e,'hint','🏆 النقاط: '+nm(0)+' '+score[0]+'  |  '+nm(1)+' '+score[1]);b.style.cssText='background:#f1f5f9;color:#0f172a;padding:12px;border-radius:12px;font-weight:800;text-align:center;margin:8px 0'};
+const storyCard=(k,guess)=>{const card=mkE(e,'box','');card.style.cssText='display:block;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin:10px 0;text-align:right';
+const head=mkE(card,'hint','سالفة '+nm(k));head.style.cssText='font-weight:800;color:#334155;margin-bottom:8px';
+const body=mkE(card,'qq',entries[k].story);body.style.cssText='margin:8px 0;white-space:pre-wrap';
+const truth=mkE(card,'qc','الإجابة الصحيحة: '+entries[k].truth);truth.style.cssText='background:'+(entries[k].truth==='صدق'?'#dcfce7':'#fee2e2')+';color:'+(entries[k].truth==='صدق'?'#166534':'#991b1b')+';padding:9px 12px;border-radius:10px;font-weight:800;margin:8px 0';
+if(guess!=null){const g=mkE(card,'hint','تخمين '+nm(1-k)+': '+guess+(guess===entries[k].truth?' — إجابة صحيحة، +1 نقطة':' — إجابة غير صحيحة'));g.style.cssText='color:'+(guess===entries[k].truth?'#15803d':'#b91c1c')+';font-weight:700;margin-top:8px'}
+};
+const finalSummary=()=>{say('انتهت الجولة! هذه السالفتان مع الإجابات والنتيجة النهائية.','');scoreBoard();storyCard(0,guesses[1]);storyCard(1,guesses[0]);const b=mkE(e,'btn','جولة جديدة','button');b.onclick=()=>{snd({restart:1});entries=[null,null];guesses=[null,null];written=0;localPhase='write';turn=0;pass=ON?0:1;draw()}};
 const draw=()=>{
 e.innerHTML='';
 if(!ON){
@@ -682,19 +689,19 @@ mkE(actions,'btn','إرسال السالفة','button').onclick=()=>{if(!ta.valu
 return;
 }
 if(localPhase==='guess'){
+scoreBoard();
 if(pass){say('مرر الجهاز إلى '+nm(turn)+' عشان يخمّن سالفة '+nm(1-turn),'p'+turn);mkE(e,'btn','أنا جاهز','button').onclick=()=>{pass=0;draw()};return}
 const target=entries[1-turn];mkE(e,'qq',target.story);say('دور '+who(turn)+': خمن سالفة '+nm(1-turn),'p'+turn);
 [['صدق','صدق'],['كذب','كذب']].forEach(([label,v])=>{const bt=mkE(e,'btn',label,'button');bt.onclick=()=>{guesses[turn]=v;if(v===target.truth)score[turn]++;localPhase='result';pass=1;draw()}});
 return;
 }
 if(localPhase==='result'){
-const target=entries[1-turn];mkE(e,'qq',target.story);const ans=mkE(e,'qc','الحقيقة: '+target.truth);ans.style.background='#dcfce7';ans.style.color='#166534';
-const res=mkE(e,'hint','تخمين '+nm(turn)+': '+(guesses[turn]===target.truth?'صحيح!':'غير صحيح'));
-mkE(e,'hint','النقاط: '+nm(0)+' '+score[0]+' - '+score[1]+' '+nm(1));
-const next=mkE(e,'btn',turn===0?'دور '+nm(1)+' يخمّن':'انتهت الجولة — جولة جديدة','button');
-next.onclick=()=>{if(turn===0){turn=1;localPhase='guess';pass=1}else{entries=[null,null];guesses=[null,null];written=0;turn=0;localPhase='write';pass=1}draw()};
+scoreBoard();const target=entries[1-turn];storyCard(1-turn,guesses[turn]);
+const next=mkE(e,'btn',turn===0?'التالي: '+nm(1)+' يخمّن':'عرض النتيجة النهائية','button');
+next.onclick=()=>{if(turn===0){turn=1;localPhase='guess';pass=1}else{localPhase='final'}draw()};
 return;
 }
+if(localPhase==='final'){finalSummary();return}
 }
 const me=ON.me,other=1-me;
 if(!entries[me]){
@@ -709,18 +716,14 @@ return;
 }
 if(!entries[other]){say('تم إرسال سالفتك. ننتظر '+nm(other)+' يرسل سالفته...','p'+other);return}
 if(guesses[me]==null){
-mkE(e,'qq',entries[other].story);say('وصلتك سالفة '+nm(other)+'. خمن: صدق أو كذب؟','p'+me);
+scoreBoard();mkE(e,'qq',entries[other].story);say('وصلتك سالفة '+nm(other)+'. خمن: صدق أو كذب؟','p'+me);
 [['صدق','صدق'],['كذب','كذب']].forEach(([label,v])=>{const bt=mkE(e,'btn',label,'button');bt.onclick=()=>{guesses[me]=v;if(v===entries[other].truth)score[me]++;snd({guess:v});draw()}});
 return;
 }
-mkE(e,'qq',entries[other].story);const ans=mkE(e,'qc','الحقيقة: '+entries[other].truth);ans.style.background='#dcfce7';ans.style.color='#166534';
-mkE(e,'hint','تخمينك: '+(guesses[me]===entries[other].truth?'صحيح! أحسنت':'غير صحيح'));
-mkE(e,'hint','النقاط: '+nm(0)+' '+score[0]+' - '+score[1]+' '+nm(1));
-say(guesses[other]==null?'بانتظار '+nm(other)+' يخمّن سالفتك...':'انتهت الجولة!','');
-const next=mkE(e,'btn','جولة جديدة','button');next.onclick=()=>{snd({restart:1});entries=[null,null];guesses=[null,null];written=0;localPhase='write';turn=0;pass=0;draw()};
+if(guesses[other]==null){scoreBoard();storyCard(other,guesses[me]);say('تم تسجيل تخمينك. ننتظر '+nm(other)+' يخمّن سالفتك...','');return}
+finalSummary();
 };
-let localPicked='';
-NET=m=>{if(!ON)return;const other=1-ON.me;if(m.entry){entries[other]={story:String(m.entry.story||'').slice(0,500),truth:m.entry.truth==='صدق'?'صدق':'كذب'};draw()}else if(m.guess!=null){guesses[other]=m.guess==='صدق'?'صدق':'كذب';if(entries[ON.me]&&guesses[other]===entries[ON.me].truth)score[other]++;draw()}else if(m.restart){entries=[null,null];guesses=[null,null];written=0;localPhase='write';turn=0;draw()}};
+NET=m=>{if(!ON)return;const other=1-ON.me;if(m.entry){entries[other]={story:String(m.entry.story||'').slice(0,500),truth:m.entry.truth==='صدق'?'صدق':'كذب'};draw()}else if(m.guess!=null){guesses[other]=m.guess==='صدق'?'صدق':'كذب';if(entries[ON.me]&&guesses[other]===entries[ON.me].truth)score[other]++;draw()}else if(m.restart){entries=[null,null];guesses=[null,null];written=0;localPhase='write';turn=0;pass=0;draw()}};
 $('#rs').onclick=rq;draw()
 }
 const TR=[
