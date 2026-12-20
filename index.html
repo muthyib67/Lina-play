@@ -895,8 +895,8 @@ function partyGame(kind,seed){
    }else{
     const i=field(body,'وش تتوقع الرسمة؟');i.value=guess||'';
     btn(body,'إرسال التخمين',()=>{if(!i.value.trim())return;guess=i.value.trim();result=guess.trim().toLowerCase()===word.toLowerCase()?'إجابة صحيحة! أحسنت 🎉':'مو هي، حاول مرة ثانية.';if(result.startsWith('إجابة'))win(1-drawer);send();render()});
-    if(result)mkE(body,'qq',result);
    }
+   if(result)mkE(body,'qq',result);
    btn(body,'بدء الرسم من جديد',()=>{drawData='';guess='';result='';send();render()});
    btn(body,'الانتقال للشخص الثاني',()=>{drawer=1-drawer;round++;question='';drawData='';guess='';result='';send();render()});
    return;
